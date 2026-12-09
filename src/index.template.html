@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<title>7508 56th Ave NE — 3D House &amp; Remodel Studio</title>
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Top Floating View Mode Bar -->
+  <div class="top-bar">
+    <div class="brand-pill">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">7508 56th Ave NE — 3D Studio</div>
+        <div class="brand-sub">Approved Plan 7151165-CN • Sand Point, Seattle</div>
+      </div>
+    </div>
+
+    <div class="view-pills" role="group" aria-label="Floor View Modes">
+      <button class="pill-btn active" data-view="exterior">Exterior</button>
+      <button class="pill-btn" data-view="main">Main Floor</button>
+      <button class="pill-btn" data-view="basement">Basement (A4)</button>
+      <button class="pill-btn" data-view="exploded">Split Levels</button>
+      <button class="pill-btn" data-view="dollhouse">Cutaway</button>
+    </div>
+
+    <div id="syncBadge" class="sync-pill" title="Design JSON Sync Status">
+      <span id="syncDot" class="sync-dot"></span>
+      <span id="syncLabel">Local</span>
+      <button id="btnReloadDesign" class="sync-act" style="display:none" title="Reload latest design.json">↻</button>
+    </div>
+  </div>
+
+  <!-- Bottom Camera Quick-Jump Bar -->
+  <div class="cam-bar">
+    <div class="cam-pills">
+      <button class="cam-btn" data-cam="front">Front Brick</button>
+      <button class="cam-btn" data-cam="rear_lake">Rear Lap &amp; Deck</button>
+      <button class="cam-btn" data-cam="aerial">Aerial 3/4</button>
+      <button class="cam-btn" data-cam="kitchen">Kitchen</button>
+      <button class="cam-btn" data-cam="living">Living</button>
+      <button class="cam-btn" data-cam="main_bath">Main Bath</button>
+      <button class="cam-btn" data-cam="base_all">Basement Plan</button>
+      <button class="cam-btn" data-cam="base_pbath">Primary Bath</button>
+    </div>
+    <div class="nav-tools" role="group" aria-label="Camera Navigation Mode">
+      <button id="btnNavOrbit" class="nav-btn active" title="Left-drag / 1-finger rotates">🔄 Orbit</button>
+      <button id="btnNavPan" class="nav-btn" title="Left-drag / 1-finger pans (or 2-finger slide on trackpad)">✋ Pan</button>
+      <button id="btnZoomOut" class="nav-btn" title="Zoom Out">−</button>
+      <button id="btnZoomIn" class="nav-btn" title="Zoom In">+</button>
+    </div>
+  </div>
+
+  <!-- Expand Panel Floating Button (when collapsed) -->
+  <button id="btnExpandPanel" class="panel-toggle-fab">🎨 Customize House</button>
+
+  <!-- Right / Bottom Studio Inspector Panel -->
+  <aside class="panel" id="studioPanel">
+    <div class="panel-header">
+      <span class="panel-header-title">Design &amp; Remodel Controls</span>
+      <button id="btnCollapsePanel" class="icon-btn" title="Hide Panel">Hide ✕</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="exterior"><span class="tab-ico">🏠</span>Exterior</button>
+      <button class="tab-btn" data-tab="tiles"><span class="tab-ico">🧱</span>Tiles/F&amp;D</button>
+      <button class="tab-btn" data-tab="kitchen"><span class="tab-ico">🍳</span>Kitchen</button>
+      <button class="tab-btn" data-tab="baths"><span class="tab-ico">🚿</span>Baths</button>
+      <button class="tab-btn" data-tab="edit"><span class="tab-ico">📐</span>Walls/Move</button>
+    </nav>
+
+    <div class="panel-body">
+      <!-- ==================== TAB 1: EXTERIOR ==================== -->
+      <div class="tab-pane active" id="tab-exterior">
+        <div class="section">
+          <div class="section-title">Lighting &amp; Sun</div>
+          <div class="btn-grid-2">
+            <button class="btn sm active" data-light="daylight">☀️ Daylight</button>
+            <button class="btn sm" data-light="golden">🌅 Golden Hour</button>
+            <button class="btn sm" data-light="overcast">☁️ PNW Overcast</button>
+            <button class="btn sm" data-light="evening">🌙 Evening Glow</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">One-Click Exterior Palettes</div>
+          <div id="extPresets" class="preset-list"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Brick Veneer (Front &amp; South Facades)</div>
+          <div class="row"><label>Natural Brick Tone</label><input type="color" id="extBrickBase"></div>
+          <div class="row"><label>Mortar Joint Color</label><input type="color" id="extMortarColor"></div>
+          <div class="row">
+            <label>Limewash / Paint <span id="brickPaintPct" class="val-pill">0%</span></label>
+            <input type="range" id="extBrickPaintOp" min="0" max="1" step="0.05" value="0">
+          </div>
+          <div class="row"><label>Brick Paint / Limewash Color</label><input type="color" id="extBrickPaintColor"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Horizontal Lap Siding (Rear, Gables &amp; Kitchen)</div>
+          <div class="row"><label>Lap Siding Paint Color</label><input type="color" id="extSidingColor"></div>
+          <div class="row">
+            <label>Lap Exposure / Reveal</label>
+            <select id="extLapInches" style="max-width:135px">
+              <option value="4">4" Narrow Lap</option>
+              <option value="6">6" Classic Lap</option>
+              <option value="7" selected>7" Standard Lap</option>
+              <option value="8">8" Wide Bevel</option>
+            </select>
+          </div>
+          <div id="sidingSwatches" class="swatch-grid"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Trim, Roof, Doors, Deck &amp; Foundation</div>
+          <div class="row"><label>Trim, Fascia &amp; Carport Posts</label><input type="color" id="extTrimColor"></div>
+          <div class="row"><label>Roof Shingles</label><input type="color" id="extRoofColor"></div>
+          <div class="row"><label>Front &amp; Deck Doors</label><input type="color" id="extDoorColor"></div>
+          <div class="row"><label>Exposed Concrete Foundation</label><input type="color" id="extFoundationColor"></div>
+          <div class="row"><label>Rear Deck Boards</label><input type="color" id="extDeckColor"></div>
+          <div class="row"><label>Deck Railing &amp; Posts</label><input type="color" id="extRailingColor"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: TILES & FLOOR & DECOR ==================== -->
+      <div class="tab-pane" id="tab-tiles">
+        <div class="section">
+          <div class="section-title">Target Room &amp; Surface</div>
+          <div class="row" style="flex-direction:column;align-items:stretch;gap:5px">
+            <select id="roomSelect"></select>
+            <select id="surfaceTarget">
+              <option value="floor">Apply to: Room Floor</option>
+              <option value="walls">Apply to: Room Walls (Full Tile)</option>
+              <option value="both">Apply to: Floor + Walls</option>
+              <option value="shower_wall">Apply to: Shower / Tub Surround Walls</option>
+              <option value="shower_floor">Apply to: Shower Pan Floor</option>
+              <option value="backsplash">Apply to: Kitchen Backsplash</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label for="chkTileWalls">Show Tiled Walls in This Room</label>
+            <input type="checkbox" id="chkTileWalls" style="width:auto">
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Paste Floor &amp; Decor Link or Tile Photo</div>
+          <input type="url" id="fdUrlInput" placeholder="https://www.flooranddecor.com/porcelain-tile/...">
+          <div class="btn-grid-2" style="margin-top:7px">
+            <button id="btnApplyFDLink" class="btn primary">Apply F&amp;D Link</button>
+            <button id="btnUploadTileImg" class="btn">📷 Upload Tile Photo</button>
+          </div>
+          <input type="file" id="tileImageUpload" accept="image/*" style="display:none">
+          <div class="hint">Paste any Floor &amp; Decor product URL, direct image URL, or upload/paste (⌘V) a swatch photo from your iPhone/iPad.</div>
+          <div id="fdParseStatus" class="status-box" style="display:none"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Tile Scale, Layout Pattern &amp; Grout</div>
+          <div class="row">
+            <label>Tile Size (inches)</label>
+            <select id="tileSizePreset" style="max-width:155px">
+              <option value="24x48">24" × 48" Large Slab</option>
+              <option value="24x24">24" × 24" Square</option>
+              <option value="24x12">12" × 24" Rectangle</option>
+              <option value="48x7">7" × 48" Wood Plank</option>
+              <option value="36x6">6" × 36" Wood Plank</option>
+              <option value="12x3">3" × 12" Subway</option>
+              <option value="8x8">8" × 8" Square</option>
+              <option value="5x5">5" × 5" Zellige</option>
+              <option value="4x4">4" × 4" Mosaic / Hex</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Laying Pattern</label>
+            <select id="tilePattern" style="max-width:155px">
+              <option value="running">Running Bond (50%)</option>
+              <option value="grid">Straight Grid / Stacked</option>
+              <option value="offset33">1/3 Offset Stagger</option>
+              <option value="herringbone">Herringbone</option>
+              <option value="vertical">Vertical Stacked</option>
+              <option value="hex">Hexagon Mosaic</option>
+              <option value="diagonal">Diagonal 45°</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Surface Finish</label>
+            <select id="tileFinish" style="max-width:155px">
+              <option value="polished">Polished / Glossy</option>
+              <option value="satin">Satin / Honed</option>
+              <option value="matte">Matte</option>
+              <option value="textured">Textured / Stone</option>
+            </select>
+          </div>
+          <div class="row"><label>Tile Tint / Base</label><input type="color" id="tileBaseColor"></div>
+          <div class="row"><label>Grout Line Color</label><input type="color" id="tileGroutColor"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Floor &amp; Decor Style Library</div>
+          <div id="tileGallery" class="tile-grid"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Room-by-Room Tile Schedule</div>
+          <div id="tileScheduleList"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: KITCHEN ==================== -->
+      <div class="tab-pane" id="tab-kitchen">
+        <div class="section">
+          <div class="section-title">
+            <span>Kitchen Layouts</span>
+            <button id="btnFocusKitchen" class="btn sm">Focus 3D</button>
+          </div>
+          <div id="kitchenLayoutList" class="preset-list"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Cabinet, Island &amp; Counter Colors</div>
+          <div class="row"><label>Lower Cabinets</label><input type="color" id="kitLowerColor"></div>
+          <div class="row"><label>Upper Cabinets &amp; Hood</label><input type="color" id="kitUpperColor"></div>
+          <div class="row"><label>Island Color (Terracotta)</label><input type="color" id="kitIslandColor"></div>
+          <div class="row"><label>Countertop Stone</label><input type="color" id="kitCounterColor"></div>
+          <div class="row"><label>Handles &amp; Faucet</label><input type="color" id="kitHardwareColor"></div>
+          <div class="row" style="margin-top:8px">
+            <label for="chkShowIsland">Show Kitchen Island</label>
+            <input type="checkbox" id="chkShowIsland" style="width:auto">
+          </div>
+          <button id="btnRotateIsland" class="btn full" style="margin-top:6px">↻ Rotate Island 90°</button>
+          <div class="hint">Tip: Turn on <b>Edit / Drag Mode</b> in the Walls/Move tab to drag the island anywhere in the kitchen!</div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: BATHROOMS (TUB <-> SHOWER) ==================== -->
+      <div class="tab-pane" id="tab-baths">
+        <div class="status-box" style="margin-top:0;margin-bottom:10px">
+          Swap any bathroom between <strong>Alcove Tub</strong>, <strong>Walk-In Frameless Glass Shower</strong>, <strong>Curbless Wet Room</strong>, or <strong>Freestanding Tub</strong>—and test Floor &amp; Decor tiles on shower walls &amp; pans.
+        </div>
+        <div id="bathroomsList"></div>
+      </div>
+
+      <!-- ==================== TAB 5: WALLS, MOVE & EXPORT ==================== -->
+      <div class="tab-pane" id="tab-edit">
+        <div class="section">
+          <div class="section-title">Interactive Editing Tools</div>
+          <button id="btnToggleEditMode" class="btn full" style="margin-bottom:7px">Enable 3D Click Walls &amp; Drag Items</button>
+          <button id="btnOpen2DEditor" class="btn primary full">📐 Open 2D Blueprint Wall Editor</button>
+          <div class="hint">Drag any wall endpoint on a 3" snap grid, split a wall into an L-shape/jog, adjust height/doors, or drag furniture directly in 3D.</div>
+        </div>
+
+        <div id="editInspector"></div>
+
+        <div class="section">
+          <div class="section-title">Add Movable Furniture</div>
+          <div class="btn-grid-2">
+            <button class="btn sm" data-add-item="sofa">+ Sofa</button>
+            <button class="btn sm" data-add-item="bed_queen">+ Queen Bed</button>
+            <button class="btn sm" data-add-item="dining_table">+ Dining Table</button>
+            <button class="btn sm" data-add-item="table">+ Desk / Cabinet</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Save, Export &amp; Share</div>
+          <div class="btn-grid-2" style="margin-bottom:6px">
+            <button id="btnExportJSON" class="btn sm">💾 Save Design (.json)</button>
+            <button id="btnImportJSON" class="btn sm">📂 Load Design</button>
+          </div>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none">
+          <button id="btnExportSpec" class="btn sm primary full" style="margin-bottom:6px">📋 Download Tile &amp; Paint Spec Sheet</button>
+          <button id="btnResetPlan" class="btn sm danger full">↺ Reset to Approved Plan (A3/A4)</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2D Interactive Blueprint Wall Editor Modal -->
+  <div id="wall2dModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <strong>2D Blueprint Wall Editor (3" Snap Grid)</strong>
+          <select id="wall2dFloorSel" style="width:auto;padding:4px 8px">
+            <option value="basement">Basement Remodel (Sheet A4)</option>
+            <option value="main">Main Level (Sheet A3)</option>
+          </select>
+        </div>
+        <button id="btnClose2DEditor" class="icon-btn">Done ✕</button>
+      </div>
+      <div class="modal-canvas-wrap">
+        <canvas id="wall2dCanvas"></canvas>
+      </div>
+      <div class="modal-foot">
+        <span class="hint" style="margin:0">Drag blue endpoints to reshape/resize walls, or drag wall center to shift it.</span>
+        <div style="display:flex;gap:6px">
+          <button id="btn2DAddWall" class="btn sm">+ Add Wall</button>
+          <button id="btn2DSplitWall" class="btn sm primary">Split L-Shape</button>
+          <button id="btn2DDelWall" class="btn sm danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Embedded Offline Three.js + OrbitControls + App -->
+  <script>
+/*__THREE_JS__*/
+  </script>
+  <script>
+/*__ORBIT_JS__*/
+  </script>
+  <script>
+/*__APP_BUNDLE__*/
+  </script>
+</body>
+</html>

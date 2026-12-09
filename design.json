@@ -1,0 +1,930 @@
+{
+  "version": 1,
+  "exterior": {
+    "brickBase": "#8f4734",
+    "brickAccent": "#563126",
+    "mortarColor": "#bab2a4",
+    "brickPaintColor": "#ebe7df",
+    "brickPaintOpacity": 0,
+    "sidingColor": "#eaedf0",
+    "lapInches": 7,
+    "trimColor": "#f7f8fa",
+    "roofColor": "#3b4046",
+    "doorColor": "#f2f1ed",
+    "sideDoorColor": "#5c3b28",
+    "foundationColor": "#9fa4a8",
+    "deckColor": "#6d4c3b",
+    "railingColor": "#593b2c"
+  },
+  "kitchen": {
+    "layout": "terracotta_island",
+    "lowerColor": "#214257",
+    "upperColor": "#dfd8cc",
+    "islandColor": "#ad4634",
+    "counterColor": "#f3f1ec",
+    "hardwareColor": "#c9a45c",
+    "backsplashTileId": "calacatta_gold_24",
+    "showIsland": true,
+    "islandX": 5.5,
+    "islandZ": 8.6,
+    "islandRot": 0
+  },
+  "bathrooms": {
+    "main_bath": {
+      "id": "main_bath",
+      "floor": "main",
+      "roomId": "main_bath",
+      "name": "Main Level Bath (Sheet A3)",
+      "planNote": "Sheet A3: 5'-5\" tub on South window wall, linen closet (SE), toilet (East), sink (West)",
+      "fixtureType": "tub",
+      "showerWallTileId": "subway_white",
+      "showerFloorTileId": "carrara_hex",
+      "vanityColor": "#2c3e4f",
+      "glassFrameColor": "#1f2328",
+      "bounds": {
+        "x1": 35.1,
+        "x2": 40.7,
+        "z1": 14.8,
+        "z2": 22.2
+      }
+    },
+    "base_primary_bath": {
+      "id": "base_primary_bath",
+      "floor": "basement",
+      "roomId": "base_primary_bath",
+      "name": "Basement Primary Bath (7.5' × 8.4')",
+      "planNote": "Sheet A4: 5.5' TUB (NW) — swap to Walk-In Shower! Linen closet (NE), double vanity (South), toilet (SW)",
+      "fixtureType": "walkin_glass",
+      "showerWallTileId": "calacatta_gold_24",
+      "showerFloorTileId": "carrara_hex",
+      "vanityColor": "#7a5c44",
+      "glassFrameColor": "#202429",
+      "bounds": {
+        "x1": 27.6,
+        "x2": 34.9,
+        "z1": 15.4,
+        "z2": 23.4
+      }
+    },
+    "base_sw_bath": {
+      "id": "base_sw_bath",
+      "floor": "basement",
+      "roomId": "base_sw_bath",
+      "name": "Basement SW Hall Bath (8.1' × 5.6')",
+      "planNote": "Sheet A4: Half bath w/ Built-In Shelf (NW), Vanity (West), Toilet (SW) & pocket door 10N to Laundry",
+      "fixtureType": "half_bath",
+      "showerWallTileId": "zellige_sage",
+      "showerFloorTileId": "carrara_12x24",
+      "vanityColor": "#3a4b44",
+      "glassFrameColor": "#1f2328",
+      "bounds": {
+        "x1": 27.6,
+        "x2": 35.3,
+        "z1": 23.8,
+        "z2": 29.3
+      }
+    },
+    "base_nw_bath": {
+      "id": "base_nw_bath",
+      "floor": "basement",
+      "roomId": "base_nw_bath",
+      "name": "Basement NW Bath (8.3' × 5.6')",
+      "planNote": "Sheet A4: 3.2'×2.5' Shower (NE), Vanity under window 2E (East), Toilet (SE), angled West wall",
+      "fixtureType": "walkin_glass",
+      "showerWallTileId": "zellige_white",
+      "showerFloorTileId": "slate_charcoal",
+      "vanityColor": "#48525c",
+      "glassFrameColor": "#c9a45c",
+      "bounds": {
+        "x1": 3.7,
+        "x2": 11.3,
+        "z1": 0.7,
+        "z2": 6
+      }
+    }
+  },
+  "rooms": {
+    "main_kitchen": {
+      "id": "main_kitchen",
+      "floor": "main",
+      "name": "Main — Kitchen",
+      "rects": [
+        {
+          "x1": 0.4,
+          "z1": 0.4,
+          "x2": 8.5,
+          "z2": 15
+        }
+      ],
+      "floorTileId": "oak_warm",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f5f2eb",
+      "tileWalls": false
+    },
+    "main_dining": {
+      "id": "main_dining",
+      "floor": "main",
+      "name": "Main — Dining Room",
+      "rects": [
+        {
+          "x1": 8.5,
+          "z1": 0.4,
+          "x2": 18.1,
+          "z2": 10.5
+        }
+      ],
+      "floorTileId": "oak_warm",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f4f1ea",
+      "tileWalls": false
+    },
+    "main_living": {
+      "id": "main_living",
+      "floor": "main",
+      "name": "Main — Living & Entry",
+      "rects": [
+        {
+          "x1": 18.1,
+          "z1": 0.4,
+          "x2": 31.5,
+          "z2": 30.3
+        }
+      ],
+      "floorTileId": "oak_warm",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f4f1ea",
+      "tileWalls": false
+    },
+    "main_hall": {
+      "id": "main_hall",
+      "floor": "main",
+      "name": "Main — Hallway",
+      "rects": [
+        {
+          "x1": 31.5,
+          "z1": 12.5,
+          "x2": 35,
+          "z2": 24.8
+        }
+      ],
+      "floorTileId": "oak_warm",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f2efe8",
+      "tileWalls": false
+    },
+    "main_bath": {
+      "id": "main_bath",
+      "floor": "main",
+      "name": "Main — Bathroom",
+      "rects": [
+        {
+          "x1": 35,
+          "z1": 14.7,
+          "x2": 40.9,
+          "z2": 22.3
+        }
+      ],
+      "floorTileId": "carrara_hex",
+      "wallTileId": "subway_white",
+      "wallTint": "#f4f3ef",
+      "tileWalls": true
+    },
+    "main_bed_se": {
+      "id": "main_bed_se",
+      "floor": "main",
+      "name": "Main — SE Lake Bedroom",
+      "rects": [
+        {
+          "x1": 31.5,
+          "z1": 0.4,
+          "x2": 40.9,
+          "z2": 12.5
+        }
+      ],
+      "floorTileId": "oak_warm",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f1eee7",
+      "tileWalls": false
+    },
+    "main_bed_sw": {
+      "id": "main_bed_sw",
+      "floor": "main",
+      "name": "Main — SW Front Bedroom",
+      "rects": [
+        {
+          "x1": 31.5,
+          "z1": 24.8,
+          "x2": 40.9,
+          "z2": 36.1
+        }
+      ],
+      "floorTileId": "oak_warm",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f1eee7",
+      "tileWalls": false
+    },
+    "base_primary_bed": {
+      "id": "base_primary_bed",
+      "floor": "basement",
+      "name": "Basement — Primary Bedroom (13.4'×14.7')",
+      "rects": [
+        {
+          "x1": 27.4,
+          "z1": 0.5,
+          "x2": 40.8,
+          "z2": 15.2
+        }
+      ],
+      "floorTileId": "oak_light",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f3f0e8",
+      "tileWalls": false
+    },
+    "base_primary_bath": {
+      "id": "base_primary_bath",
+      "floor": "basement",
+      "name": "Basement — Primary Bath (7.5'×8.4')",
+      "rects": [
+        {
+          "x1": 27.4,
+          "z1": 15.2,
+          "x2": 35,
+          "z2": 23.6
+        }
+      ],
+      "floorTileId": "calacatta_gold_24",
+      "wallTileId": "calacatta_gold_24",
+      "wallTint": "#f3f1ec",
+      "tileWalls": true
+    },
+    "base_primary_wic": {
+      "id": "base_primary_wic",
+      "floor": "basement",
+      "name": "Basement — Primary WIC (5.6'×8.4')",
+      "rects": [
+        {
+          "x1": 35,
+          "z1": 15.2,
+          "x2": 40.8,
+          "z2": 23.6
+        }
+      ],
+      "floorTileId": "oak_light",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f2efe8",
+      "tileWalls": false
+    },
+    "base_sw_bath": {
+      "id": "base_sw_bath",
+      "floor": "basement",
+      "name": "Basement — SW Hall Bath (8.1'×5.6')",
+      "rects": [
+        {
+          "x1": 27.4,
+          "z1": 23.6,
+          "x2": 35.5,
+          "z2": 29.4
+        }
+      ],
+      "floorTileId": "carrara_12x24",
+      "wallTileId": "zellige_sage",
+      "wallTint": "#eceee9",
+      "tileWalls": true
+    },
+    "base_laundry": {
+      "id": "base_laundry",
+      "floor": "basement",
+      "name": "Basement — Laundry (5'×5.6')",
+      "rects": [
+        {
+          "x1": 35.5,
+          "z1": 23.6,
+          "x2": 40.8,
+          "z2": 29.4
+        }
+      ],
+      "floorTileId": "terrazzo_venetian",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#eff0ec",
+      "tileWalls": false
+    },
+    "base_hall": {
+      "id": "base_hall",
+      "floor": "basement",
+      "name": "Basement — Hallway & Walkout",
+      "rects": [
+        {
+          "x1": 22.6,
+          "z1": 0.5,
+          "x2": 27.4,
+          "z2": 11
+        },
+        {
+          "x1": 18,
+          "z1": 11,
+          "x2": 27.4,
+          "z2": 29.4
+        }
+      ],
+      "floorTileId": "oak_light",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f2efe8",
+      "tileWalls": false
+    },
+    "base_ne_bed": {
+      "id": "base_ne_bed",
+      "floor": "basement",
+      "name": "Basement — NE Bedroom (11.1'×10.5')",
+      "rects": [
+        {
+          "x1": 11.5,
+          "z1": 0.5,
+          "x2": 22.6,
+          "z2": 11
+        }
+      ],
+      "floorTileId": "oak_light",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f1eee7",
+      "tileWalls": false
+    },
+    "base_nw_bath": {
+      "id": "base_nw_bath",
+      "floor": "basement",
+      "name": "Basement — NW Bath (8.3'×5.6')",
+      "rects": [
+        {
+          "x1": 3.5,
+          "z1": 0.5,
+          "x2": 11.5,
+          "z2": 6.2
+        }
+      ],
+      "floorTileId": "slate_charcoal",
+      "wallTileId": "zellige_white",
+      "wallTint": "#eff0ed",
+      "tileWalls": true
+    },
+    "base_nw_wic": {
+      "id": "base_nw_wic",
+      "floor": "basement",
+      "name": "Basement — NW WIC (8.3'×9.7')",
+      "rects": [
+        {
+          "x1": 3.5,
+          "z1": 6.2,
+          "x2": 11.5,
+          "z2": 15.3
+        }
+      ],
+      "floorTileId": "oak_light",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f2efe8",
+      "tileWalls": false
+    },
+    "base_utility": {
+      "id": "base_utility",
+      "floor": "basement",
+      "name": "Basement — Utility Room",
+      "rects": [
+        {
+          "x1": 8.5,
+          "z1": 15.3,
+          "x2": 13.5,
+          "z2": 19.5
+        }
+      ],
+      "floorTileId": "concrete_greige",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#e6e6e4",
+      "tileWalls": false
+    }
+  },
+  "customTiles": [],
+  "walls": [
+    {
+      "id": "mw_kit_div",
+      "floor": "main",
+      "label": "Kitchen / Dining Partial Wall (33\")",
+      "x1": 8.65,
+      "z1": 0.55,
+      "x2": 8.65,
+      "z2": 3.3,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.67,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_stair_e",
+      "floor": "main",
+      "label": "Stairwell East Wall",
+      "x1": 11.4,
+      "z1": 10.5,
+      "x2": 18.1,
+      "z2": 10.5,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": true,
+      "doorOffset": 0.32,
+      "doorWidth": 2.67,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_stair_n",
+      "floor": "main",
+      "label": "Stairwell / Kitchen Wall",
+      "x1": 11.4,
+      "z1": 10.5,
+      "x2": 11.4,
+      "z2": 15.2,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.67,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_fp_wall",
+      "floor": "main",
+      "label": "Fireplace & Closet Wall",
+      "x1": 18.1,
+      "z1": 10.5,
+      "x2": 18.1,
+      "z2": 20.7,
+      "height": 7.75,
+      "thick": 0.5,
+      "hasDoor": true,
+      "doorOffset": 0.78,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_hall_w",
+      "floor": "main",
+      "label": "Bedroom Wing / Living Wall",
+      "x1": 31.5,
+      "z1": 0.4,
+      "x2": 31.5,
+      "z2": 30.3,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": true,
+      "doorOffset": 0.62,
+      "doorWidth": 3.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_bedse_s",
+      "floor": "main",
+      "label": "SE Bedroom / Closet Wall",
+      "x1": 31.5,
+      "z1": 12.5,
+      "x2": 40.9,
+      "z2": 12.5,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": true,
+      "doorOffset": 0.22,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_bath_e",
+      "floor": "main",
+      "label": "Main Bath East Wall",
+      "x1": 35,
+      "z1": 14.7,
+      "x2": 40.9,
+      "z2": 14.7,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_bath_n",
+      "floor": "main",
+      "label": "Main Bath Entry Wall (11E)",
+      "x1": 35,
+      "z1": 14.7,
+      "x2": 35,
+      "z2": 22.3,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": true,
+      "doorOffset": 0.62,
+      "doorWidth": 2.33,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_bath_w",
+      "floor": "main",
+      "label": "Main Bath West Wall",
+      "x1": 35,
+      "z1": 22.3,
+      "x2": 40.9,
+      "z2": 22.3,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "mw_bedsw_e",
+      "floor": "main",
+      "label": "SW Bedroom / Closet Wall",
+      "x1": 31.5,
+      "z1": 24.8,
+      "x2": 40.9,
+      "z2": 24.8,
+      "height": 7.75,
+      "thick": 0.42,
+      "hasDoor": true,
+      "doorOffset": 0.22,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "bw_nwbath_s",
+      "floor": "basement",
+      "label": "NW Bath / NE Bed Wall (11N)",
+      "x1": 11.5,
+      "z1": 0.5,
+      "x2": 11.5,
+      "z2": 6.2,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.72,
+      "doorWidth": 2.33,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_nwwic_s",
+      "floor": "basement",
+      "label": "NW WIC / NE Bed Wall (12N)",
+      "x1": 11.5,
+      "z1": 6.2,
+      "x2": 11.5,
+      "z2": 15.3,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.48,
+      "doorWidth": 2.67,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_nwbath_w1",
+      "floor": "basement",
+      "label": "NW Bath / WIC Wall (North)",
+      "x1": 3.5,
+      "z1": 4.3,
+      "x2": 6.2,
+      "z2": 4.3,
+      "height": 7,
+      "thick": 0.38,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.33,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_nwbath_w2",
+      "floor": "basement",
+      "label": "NW Bath / WIC Angled Wall",
+      "x1": 6.2,
+      "z1": 4.3,
+      "x2": 8,
+      "z2": 6.2,
+      "height": 7,
+      "thick": 0.38,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.33,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_nwbath_w3",
+      "floor": "basement",
+      "label": "NW Bath / WIC Wall (South)",
+      "x1": 8,
+      "z1": 6.2,
+      "x2": 11.5,
+      "z2": 6.2,
+      "height": 7,
+      "thick": 0.38,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.33,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_nebed_s",
+      "floor": "basement",
+      "label": "NE Bedroom / Hallway Wall (2N)",
+      "x1": 22.6,
+      "z1": 0.5,
+      "x2": 22.6,
+      "z2": 11,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.74,
+      "doorWidth": 2.67,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_nebed_w",
+      "floor": "basement",
+      "label": "NE Bedroom West Wall",
+      "x1": 11.5,
+      "z1": 11,
+      "x2": 22.6,
+      "z2": 11,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.67,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_util_w",
+      "floor": "basement",
+      "label": "Utility Room South Wall",
+      "x1": 13.5,
+      "z1": 15.3,
+      "x2": 13.5,
+      "z2": 19.5,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.5,
+      "doorWidth": 2.33,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_pbed_n",
+      "floor": "basement",
+      "label": "Primary Bed / Hallway Wall (3N)",
+      "x1": 27.4,
+      "z1": 0.5,
+      "x2": 27.4,
+      "z2": 15.2,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.78,
+      "doorWidth": 2.67,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_pbath_n",
+      "floor": "basement",
+      "label": "Primary Bath / Hallway Wall",
+      "x1": 27.4,
+      "z1": 15.2,
+      "x2": 27.4,
+      "z2": 23.6,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.67,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_swbath_n",
+      "floor": "basement",
+      "label": "SW Bath / Hallway Wall (9N)",
+      "x1": 27.4,
+      "z1": 23.6,
+      "x2": 27.4,
+      "z2": 29.5,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.34,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_pbath_e",
+      "floor": "basement",
+      "label": "Primary Bed / Bath Wall (4N)",
+      "x1": 27.4,
+      "z1": 15.2,
+      "x2": 35,
+      "z2": 15.2,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.55,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_pwic_e",
+      "floor": "basement",
+      "label": "Primary Bed / WIC Wall (5N)",
+      "x1": 35,
+      "z1": 15.2,
+      "x2": 40.8,
+      "z2": 15.2,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.52,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_pbath_s",
+      "floor": "basement",
+      "label": "Primary Bath / WIC Wall (Vanity)",
+      "x1": 35,
+      "z1": 15.2,
+      "x2": 35,
+      "z2": 23.6,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_swbath_e",
+      "floor": "basement",
+      "label": "SW Bath & Laundry East Wall",
+      "x1": 27.4,
+      "z1": 23.6,
+      "x2": 40.8,
+      "z2": 23.6,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_swbath_s",
+      "floor": "basement",
+      "label": "SW Bath / Laundry Wall (10N)",
+      "x1": 35.5,
+      "z1": 23.6,
+      "x2": 35.5,
+      "z2": 29.5,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": true,
+      "doorOffset": 0.36,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "bw_hall_cl",
+      "floor": "basement",
+      "label": "Hallway West Closet Front (7N/8N)",
+      "x1": 20.5,
+      "z1": 27.2,
+      "x2": 27.4,
+      "z2": 27.2,
+      "height": 7,
+      "thick": 0.35,
+      "hasDoor": true,
+      "doorOffset": 0.5,
+      "doorWidth": 4,
+      "color": "#f2efe8"
+    }
+  ],
+  "items": [
+    {
+      "id": "it_dining_tbl",
+      "floor": "main",
+      "type": "dining_table",
+      "label": "Dining Table",
+      "x": 13.5,
+      "z": 5.2,
+      "w": 5.5,
+      "d": 3.3,
+      "h": 2.5,
+      "rot": 0,
+      "color": "#8f6542"
+    },
+    {
+      "id": "it_sofa",
+      "floor": "main",
+      "type": "sofa",
+      "label": "Living Room Sofa",
+      "x": 25,
+      "z": 14.5,
+      "w": 7.5,
+      "d": 3.1,
+      "h": 2.7,
+      "rot": 1.5707963267948966,
+      "color": "#536270"
+    },
+    {
+      "id": "it_coffee",
+      "floor": "main",
+      "type": "table",
+      "label": "Coffee Table",
+      "x": 22,
+      "z": 14.5,
+      "w": 3.6,
+      "d": 2,
+      "h": 1.4,
+      "rot": 1.5707963267948966,
+      "color": "#9c734c"
+    },
+    {
+      "id": "it_bed_se",
+      "floor": "main",
+      "type": "bed_queen",
+      "label": "SE Bedroom Queen Bed",
+      "x": 36.2,
+      "z": 6.2,
+      "w": 5.2,
+      "d": 6.7,
+      "h": 2.2,
+      "rot": -1.5707963267948966,
+      "color": "#d7d1c7"
+    },
+    {
+      "id": "it_bed_sw",
+      "floor": "main",
+      "type": "bed_queen",
+      "label": "SW Bedroom Bed",
+      "x": 36.2,
+      "z": 30.8,
+      "w": 5,
+      "d": 6.5,
+      "h": 2.2,
+      "rot": 1.5707963267948966,
+      "color": "#c8d0d6"
+    },
+    {
+      "id": "it_base_pbed",
+      "floor": "basement",
+      "type": "bed_king",
+      "label": "Primary King Bed",
+      "x": 34.4,
+      "z": 8.6,
+      "w": 6.4,
+      "d": 6.8,
+      "h": 2.3,
+      "rot": 3.141592653589793,
+      "color": "#dfd9ce"
+    },
+    {
+      "id": "it_base_nebed",
+      "floor": "basement",
+      "type": "bed_queen",
+      "label": "NE Bedroom Queen Bed",
+      "x": 16.8,
+      "z": 6.2,
+      "w": 5.2,
+      "d": 6.6,
+      "h": 2.2,
+      "rot": 3.141592653589793,
+      "color": "#ccd4db"
+    },
+    {
+      "id": "it_washer",
+      "floor": "basement",
+      "type": "washer",
+      "label": "Washer & Dryer",
+      "x": 38.2,
+      "z": 27.6,
+      "w": 4.8,
+      "d": 2.4,
+      "h": 3.2,
+      "rot": 0,
+      "color": "#e8ebee"
+    },
+    {
+      "id": "it_waterheater",
+      "floor": "basement",
+      "type": "water_heater",
+      "label": "Water Heater (WH)",
+      "x": 11.2,
+      "z": 17.5,
+      "w": 2,
+      "d": 2,
+      "h": 5,
+      "rot": 0,
+      "color": "#9ba3ab"
+    }
+  ]
+}
