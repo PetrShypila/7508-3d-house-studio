@@ -972,52 +972,69 @@ const HouseBuilder = (() => {
   // ROOMS (INDEPENDENT FLOORS + TILEABLE WALLS) & EDITABLE INTERIOR WALLS
   // ------------------------------------------------------------
   function buildFloorRoomsAndInterior(group, state, floorKey, floorY, ceilH, groups, onAsyncTexture) {
-    // 1. Room Floor Slabs + Optional Tiled Wall Liners
-    Object.values(state.rooms)
-      .filter(r => r.floor === floorKey)
-      .forEach(room => {
-        const floorTile = getTileById(state, room.floorTileId);
-        const wallTile = getTileById(state, room.wallTileId);
+    const floorRooms = Object.values(state.rooms).filter(r => r.floor === floorKey);
 
-        room.rects.forEach(rect => {
-          const rw = rect.x2 - rect.x1;
-          const rd = rect.z2 - rect.z1;
-          const cx = (rect.x1 + rect.x2) / 2;
-          const cz = (rect.z1 + rect.z2) / 2;
+    // Helper: find which room on this floor contains point (px, pz)
+    const findRoomAt = (px, pz) => {
+      for (const r of floorRooms) {
+        for (const rc of r.rects) {
+          if (px >= rc.x1 && px <= rc.x2 && pz >= rc.z1 && pz <= rc.z2) return r;
+        }
+      }
+      return null;
+    };
 
-          const fMat = TextureEngine.createTileMaterial(floorTile, rw, rd, onAsyncTexture);
-          const fGeom = new THREE.PlaneGeometry(rw, rd);
-          fGeom.rotateX(-Math.PI / 2);
-          const fMesh = new THREE.Mesh(fGeom, fMat);
-          fMesh.position.set(cx, floorY + 0.03, cz);
-          fMesh.receiveShadow = true;
-          fMesh.userData = { kind: 'room', roomId: room.id, floor: floorKey };
-          group.add(fMesh);
-          groups.roomFloorMeshes.push(fMesh);
+    // 1. Room Floor Slabs (plus exterior-wall-only tile veneers respecting windows!)
+    floorRooms.forEach(room => {
+      const floorTile = getTileById(state, room.floorTileId);
+      const wallTile = getTileById(state, room.wallTileId);
 
-          // If user enabled tiled walls on this room, line all 4 inner walls cleanly with the selected Floor & Decor tile!
-          if (room.tileWalls) {
-            const inset = 0.24;
-            const wh = ceilH - 0.1;
-            const addLiner = (w, px, pz, rotY) => {
-              const wMat = TextureEngine.createTileMaterial(wallTile, w, wh, onAsyncTexture);
-              wMat.side = THREE.DoubleSide;
-              const p = new THREE.Mesh(new THREE.PlaneGeometry(w, wh), wMat);
-              p.position.set(px, floorY + wh / 2, pz);
-              p.rotation.y = rotY;
-              p.receiveShadow = true;
-              p.userData = { kind: 'room_wall', roomId: room.id, floor: floorKey };
-              group.add(p);
-            };
-            addLiner(rw - inset * 2, cx, rect.z1 + inset, 0);
-            addLiner(rw - inset * 2, cx, rect.z2 - inset, Math.PI);
-            addLiner(rd - inset * 2, rect.x1 + inset, cz, Math.PI / 2);
-            addLiner(rd - inset * 2, rect.x2 - inset, cz, -Math.PI / 2);
-          }
-        });
+      room.rects.forEach(rect => {
+        const rw = rect.x2 - rect.x1;
+        const rd = rect.z2 - rect.z1;
+        const cx = (rect.x1 + rect.x2) / 2;
+        const cz = (rect.z1 + rect.z2) / 2;
+
+        const fMat = TextureEngine.createTileMaterial(floorTile, rw, rd, onAsyncTexture);
+        const fGeom = new THREE.PlaneGeometry(rw, rd);
+        fGeom.rotateX(-Math.PI / 2);
+        const fMesh = new THREE.Mesh(fGeom, fMat);
+        fMesh.position.set(cx, floorY + 0.03, cz);
+        fMesh.receiveShadow = true;
+        fMesh.userData = { kind: 'room', roomId: room.id, floor: floorKey };
+        group.add(fMesh);
+        groups.roomFloorMeshes.push(fMesh);
       });
 
+      // If this room has tiled walls, tile ONLY its exterior wall faces (with exact window cutouts!)
+      // Interior partition walls (and angled walls) get tiled in Step 2 below with exact doorway cutouts!
+      if (room.tileWalls) {
+        const wh = ceilH - 0.08;
+        const addExtVeneer = (len, px, pz, rotY, openings) => {
+          const tMat = TextureEngine.createTileMaterial(wallTile, len, wh, onAsyncTexture);
+          const m = makeWallWithOpenings(len, wh, 0.03, openings || [], tMat, len, wh);
+          m.position.set(px, floorY, pz);
+          m.rotation.y = rotY;
+          m.userData = { kind: 'room_wall', roomId: room.id, floor: floorKey };
+          group.add(m);
+        };
+        if (room.id === 'main_bath') {
+          // South exterior wall (x = 40.70, z = 14.9..22.1) with high bathroom window cutout!
+          addExtVeneer(7.2, 40.70, 14.9, -Math.PI / 2, [{ x: 3.2, y: 3.65, w: 2.4, h: 2.55 }]);
+        } else if (room.id === 'base_nw_bath') {
+          // East exterior wall (z = 0.68, x = 3.7..11.3) with window 2E cutout!
+          addExtVeneer(7.6, 3.7, 0.68, 0, [{ x: 1.6, y: 4.65, w: 2.95, h: 1.95 }]);
+          // North exterior wall (x = 3.70, z = 0.68..4.25)
+          addExtVeneer(3.57, 3.70, 0.68, -Math.PI / 2, []);
+        } else if (room.id === 'base_sw_bath') {
+          // West retaining wall (z = 29.32, x = 27.6..35.3)
+          addExtVeneer(7.7, 27.6, 29.30, 0, []);
+        }
+      }
+    });
+
     // 2. Editable Interior Partition Walls (click in 3D or edit in 2D blueprint!)
+    // Automatically tiles any face bordering a room with tileWalls=true, respecting doorways & angled walls!
     const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0xeae7e0, roughness: 0.45 });
     state.walls
       .filter(w => w.floor === floorKey)
@@ -1059,6 +1076,31 @@ const HouseBuilder = (() => {
         mesh.position.z = -wall.thick / 2;
         mesh.userData = { kind: 'wall', wallId: wall.id, floor: floorKey };
         wGroup.add(mesh);
+
+        // Apply doorway-aware & angled-wall-aware Floor & Decor tile veneer on any side facing a tiled room!
+        const midX = (wall.x1 + wall.x2) / 2;
+        const midZ = (wall.z1 + wall.z2) / 2;
+        const nx = -dz / len; // local +Z world X component
+        const nz = dx / len;  // local +Z world Z component
+        const roomPos = findRoomAt(midX + nx * 0.65, midZ + nz * 0.65);
+        const roomNeg = findRoomAt(midX - nx * 0.65, midZ - nz * 0.65);
+
+        if (roomPos && roomPos.tileWalls) {
+          const wt = getTileById(state, roomPos.wallTileId);
+          const tMat = TextureEngine.createTileMaterial(wt, len, wall.height, onAsyncTexture);
+          const ven = makeWallWithOpenings(len, wall.height, 0.03, openings, tMat, len, wall.height);
+          ven.position.z = wall.thick / 2 + 0.005;
+          ven.userData = { kind: 'wall', wallId: wall.id, floor: floorKey };
+          wGroup.add(ven);
+        }
+        if (roomNeg && roomNeg.tileWalls) {
+          const wt = getTileById(state, roomNeg.wallTileId);
+          const tMat = TextureEngine.createTileMaterial(wt, len, wall.height, onAsyncTexture);
+          const ven = makeWallWithOpenings(len, wall.height, 0.03, openings, tMat, len, wall.height);
+          ven.position.z = -wall.thick / 2 - 0.035;
+          ven.userData = { kind: 'wall', wallId: wall.id, floor: floorKey };
+          wGroup.add(ven);
+        }
 
         // Top cap trim (looks super clean in cutaway / architectural model view!)
         const cap = new THREE.Mesh(

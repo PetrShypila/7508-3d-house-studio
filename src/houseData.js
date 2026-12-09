@@ -608,12 +608,18 @@ function createDefaultHouseState() {
       },
       base_nw_bath: {
         id: 'base_nw_bath', floor: 'basement', name: 'Basement — NW Bath (8.3\'×5.6\')',
-        rects: [{ x1: 3.5, z1: 0.5, x2: 11.5, z2: 6.2 }],
+        rects: [
+          { x1: 3.5, z1: 0.5, x2: 6.2, z2: 4.3 },
+          { x1: 6.2, z1: 0.5, x2: 11.5, z2: 6.2 }
+        ],
         floorTileId: 'slate_charcoal', wallTileId: 'zellige_white', wallTint: '#eff0ed', tileWalls: true
       },
       base_nw_wic: {
         id: 'base_nw_wic', floor: 'basement', name: 'Basement — NW WIC (8.3\'×9.7\')',
-        rects: [{ x1: 3.5, z1: 6.2, x2: 11.5, z2: 15.3 }],
+        rects: [
+          { x1: 3.5, z1: 4.3, x2: 6.2, z2: 15.3 },
+          { x1: 6.2, z1: 6.2, x2: 11.5, z2: 15.3 }
+        ],
         floorTileId: 'oak_light', wallTileId: 'paint_warm_white', wallTint: '#f2efe8', tileWalls: false
       },
       base_utility: {

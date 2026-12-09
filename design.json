@@ -356,6 +356,12 @@
         {
           "x1": 3.5,
           "z1": 0.5,
+          "x2": 6.2,
+          "z2": 4.3
+        },
+        {
+          "x1": 6.2,
+          "z1": 0.5,
           "x2": 11.5,
           "z2": 6.2
         }
@@ -372,6 +378,12 @@
       "rects": [
         {
           "x1": 3.5,
+          "z1": 4.3,
+          "x2": 6.2,
+          "z2": 15.3
+        },
+        {
+          "x1": 6.2,
           "z1": 6.2,
           "x2": 11.5,
           "z2": 15.3
@@ -532,7 +544,7 @@
       "floor": "main",
       "label": "Main Bath East Wall",
       "x1": 35,
-      "z1": 14.7,
+      "z1": 14.75,
       "x2": 40.9,
       "z2": 14.7,
       "height": 7.75,
@@ -547,9 +559,9 @@
       "floor": "main",
       "label": "Main Bath Entry Wall (11E)",
       "x1": 35,
-      "z1": 14.7,
+      "z1": 12.5,
       "x2": 35,
-      "z2": 22.3,
+      "z2": 24.8,
       "height": 7.75,
       "thick": 0.42,
       "hasDoor": true,
@@ -699,7 +711,7 @@
       "x1": 13.5,
       "z1": 15.3,
       "x2": 13.5,
-      "z2": 19.5,
+      "z2": 20,
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
@@ -831,8 +843,8 @@
       "id": "bw_hall_cl",
       "floor": "basement",
       "label": "Hallway West Closet Front (7N/8N)",
-      "x1": 20.5,
-      "z1": 27.2,
+      "x1": 18,
+      "z1": 27.25,
       "x2": 27.4,
       "z2": 27.2,
       "height": 7,
@@ -946,6 +958,36 @@
       "doorOffset": 0.5,
       "doorWidth": 2.5,
       "color": "#f3f0e9"
+    },
+    {
+      "id": "w_1796859596135",
+      "floor": "basement",
+      "label": "Custom Wall (Basement)",
+      "x1": 18,
+      "z1": 20,
+      "x2": 18,
+      "z2": 29.75,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "w_1796859618563",
+      "floor": "basement",
+      "label": "Custom Wall (Basement)",
+      "x1": 13.5,
+      "z1": 20,
+      "x2": 18,
+      "z2": 20,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
     }
   ],
   "items": [
