@@ -119,6 +119,14 @@ const WallEditor2D = (() => {
     if (activeFloor === 'basement') {
       const a = w2c(3.0, 0.0), b = w2c(41.33, 30.0);
       ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
+    } else if (activeFloor === 'attic') {
+      const a = w2c(9.0, 10.5), b = w2c(40.7, 22.0);
+      ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
+      // Draw stairwell cutout outline
+      const sa = w2c(13.0, 13.0), sb = w2c(18.1, 20.5);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sa.cx, sa.cy, sb.cx - sa.cx, sb.cy - sa.cy);
     } else {
       const pts = [
         [0, 0], [41.33, 0], [41.33, 36.54], [31.5, 36.54],

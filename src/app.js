@@ -3,7 +3,7 @@
 // ============================================================
 
 (function () {
-  const STORAGE_KEY = 'sandpoint_7508_3d_state_v2';
+  const STORAGE_KEY = 'sandpoint_7508_3d_state_v3';
 
   // Load or initialize state
   function loadInitialState() {
@@ -344,6 +344,7 @@
     front:      { pos: [14, 20, 66], tgt: [22, 11, 22], mode: 'exterior' },
     rear_lake:  { pos: [28, 17, -34], tgt: [21, 9, 10], mode: 'exterior' },
     aerial:     { pos: [-18, 38, 54], tgt: [21, 10, 17], mode: 'exterior' },
+    attic:      { pos: [20, 35, 34], tgt: [24, 17.5, 16], mode: 'attic' },
     kitchen:    { pos: [14, 19, 19], tgt: [4.5, 10.2, 7.5], mode: 'main' },
     living:     { pos: [26, 21, 29], tgt: [22, 10.5, 11], mode: 'main' },
     main_bath:  { pos: [33, 20, 26], tgt: [38, 10.0, 19.5], mode: 'main' },
@@ -359,29 +360,40 @@
 
     // Reset positions & visibility
     g.roof.visible = true;
+    g.attic.visible = false;
     g.main.visible = true;
     g.basement.visible = true;
     g.site.visible = true;
     g.main.position.y = 0;
+    g.attic.position.y = 0;
 
     if (mode === 'exterior') {
       if (moveCamera) flyTo([14, 20, 66], [22, 11, 22]);
+    } else if (mode === 'attic') {
+      g.roof.visible = false;
+      g.attic.visible = true;
+      if (moveCamera) flyTo([20, 35, 34], [24, 17.5, 16]);
     } else if (mode === 'main') {
       g.roof.visible = false;
+      g.attic.visible = false;
       if (moveCamera) flyTo([20, 38, 42], [21, 9.5, 17]);
     } else if (mode === 'basement') {
       g.roof.visible = false;
+      g.attic.visible = false;
       g.main.visible = false;
       g.site.visible = false;
       if (moveCamera) flyTo([22, 33, 38], [22, 2.2, 15]);
     } else if (mode === 'exploded') {
       g.roof.visible = false;
       g.site.visible = false;
-      g.main.position.y = 11.5;
-      if (moveCamera) flyTo([-14, 34, 56], [22, 11, 16]);
+      g.attic.visible = true;
+      g.main.position.y = 11.0;
+      g.attic.position.y = 22.0;
+      if (moveCamera) flyTo([-18, 44, 62], [22, 18, 16]);
     } else if (mode === 'dollhouse') {
       g.roof.visible = false;
-      if (moveCamera) flyTo([56, 30, 48], [21, 9, 17]);
+      g.attic.visible = true;
+      if (moveCamera) flyTo([56, 32, 48], [21, 12, 17]);
     }
     updateSelectionHighlight();
   }
@@ -443,6 +455,11 @@
     setPointerNDC(clientX, clientY);
     raycaster.setFromCamera(pointerNDC, camera);
     const targets = [];
+    if (houseObj.groups.attic.visible) {
+      houseObj.groups.selectableItems.filter(o => o.parent === houseObj.groups.attic).forEach(o => targets.push(o));
+      houseObj.groups.selectableWalls.filter(o => o.parent === houseObj.groups.attic).forEach(o => targets.push(o));
+      houseObj.groups.roomFloorMeshes.filter(o => o.parent === houseObj.groups.attic).forEach(o => targets.push(o));
+    }
     if (houseObj.groups.main.visible) {
       houseObj.groups.selectableItems.filter(o => o.parent === houseObj.groups.main).forEach(o => targets.push(o));
       houseObj.groups.selectableWalls.filter(o => o.parent === houseObj.groups.main).forEach(o => targets.push(o));
@@ -471,7 +488,8 @@
     if (hit && (hit.data.kind === 'item' || hit.data.kind === 'kitchen_island')) {
       const floorY = hit.data.kind === 'kitchen_island'
         ? HouseBuilder.MAIN_Y + houseObj.groups.main.position.y
-        : (hit.data.floor === 'main' ? HouseBuilder.MAIN_Y + houseObj.groups.main.position.y : HouseBuilder.BASE_Y);
+        : (hit.data.floor === 'attic' ? HouseBuilder.ATTIC_Y + houseObj.groups.attic.position.y
+          : (hit.data.floor === 'main' ? HouseBuilder.MAIN_Y + houseObj.groups.main.position.y : HouseBuilder.BASE_Y));
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
       const inter = new THREE.Vector3();
       raycaster.ray.intersectPlane(plane, inter);
@@ -516,7 +534,7 @@
         if (item) {
           item.x = nx; item.z = nz;
           const mesh = houseObj.groups.selectableItems.find(o => o.userData.itemId === item.id);
-          if (mesh) mesh.position.set(nx, item.floor === 'main' ? HouseBuilder.MAIN_Y : HouseBuilder.BASE_Y, nz);
+          if (mesh) mesh.position.set(nx, item.floor === 'attic' ? HouseBuilder.ATTIC_Y : (item.floor === 'main' ? HouseBuilder.MAIN_Y : HouseBuilder.BASE_Y), nz);
         }
       }
       if (selectionBox) selectionBox.update();
@@ -663,6 +681,8 @@
   function initTilesUI() {
     const rmSel = document.getElementById('roomSelect');
     rmSel.innerHTML = '';
+    const atticGrp = document.createElement('optgroup');
+    atticGrp.label = 'Attic Bonus Room (6\'-6" Center)';
     const mainGrp = document.createElement('optgroup');
     mainGrp.label = 'Main Level (Upper Floor)';
     const baseGrp = document.createElement('optgroup');
@@ -672,9 +692,9 @@
       const opt = document.createElement('option');
       opt.value = r.id;
       opt.textContent = r.name;
-      (r.floor === 'main' ? mainGrp : baseGrp).appendChild(opt);
+      (r.floor === 'attic' ? atticGrp : (r.floor === 'main' ? mainGrp : baseGrp)).appendChild(opt);
     });
-    rmSel.append(baseGrp, mainGrp);
+    rmSel.append(atticGrp, mainGrp, baseGrp);
     rmSel.value = activeRoomId;
     rmSel.addEventListener('change', () => {
       activeRoomId = rmSel.value;
@@ -1059,7 +1079,7 @@
     });
 
     document.getElementById('btnOpen2DEditor').addEventListener('click', () => {
-      const floor = viewMode === 'main' ? 'main' : 'basement';
+      const floor = viewMode === 'attic' ? 'attic' : (viewMode === 'main' ? 'main' : 'basement');
       document.getElementById('wall2dFloorSel').value = floor;
       WallEditor2D.setFloor(floor);
       modal.classList.add('open');
@@ -1259,7 +1279,7 @@
     // Wall Selector Dropdown (so user can pick any wall even without clicking 3D!)
     const selSec = document.createElement('div');
     selSec.className = 'section';
-    const wOpts = state.walls.map(w => `<option value="${w.id}" ${w.id === selectedWallId ? 'selected' : ''}>[${w.floor === 'main' ? 'Main' : 'Base'}] ${w.label}</option>`).join('');
+    const wOpts = state.walls.map(w => `<option value="${w.id}" ${w.id === selectedWallId ? 'selected' : ''}>[${w.floor === 'attic' ? 'Attic' : (w.floor === 'main' ? 'Main' : 'Base')}] ${w.label}</option>`).join('');
     selSec.innerHTML = `
       <div class="section-title"><span>Select Interior Wall</span><button class="btn sm" id="btnQuickAddWall">+ Wall</button></div>
       <select id="wallPickerSel"><option value="">— Pick a wall or click in 3D —</option>${wOpts}</select>
@@ -1273,7 +1293,7 @@
       updateSelectionHighlight();
       renderEditInspector();
     };
-    selSec.querySelector('#btnQuickAddWall').onclick = () => addNewWall(viewMode === 'main' ? 'main' : 'basement');
+    selSec.querySelector('#btnQuickAddWall').onclick = () => addNewWall(viewMode === 'attic' ? 'attic' : (viewMode === 'main' ? 'main' : 'basement'));
 
     // If a WALL is selected: show full dimension, angle, height, doorway & L-shape split editor!
     if (selectedWallId) {

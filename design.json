@@ -2,19 +2,19 @@
   "version": 1,
   "exterior": {
     "brickBase": "#8f4734",
-    "brickAccent": "#563126",
-    "mortarColor": "#bab2a4",
-    "brickPaintColor": "#ebe7df",
-    "brickPaintOpacity": 0,
-    "sidingColor": "#eaedf0",
-    "lapInches": 7,
-    "trimColor": "#f7f8fa",
-    "roofColor": "#3b4046",
-    "doorColor": "#f2f1ed",
-    "sideDoorColor": "#5c3b28",
-    "foundationColor": "#9fa4a8",
-    "deckColor": "#6d4c3b",
-    "railingColor": "#593b2c"
+    "brickAccent": "#543025",
+    "mortarColor": "#c5bfb5",
+    "brickPaintColor": "#eeeae0",
+    "brickPaintOpacity": 0.96,
+    "sidingColor": "#eeeae0",
+    "lapInches": 6,
+    "trimColor": "#23262a",
+    "roofColor": "#2c3035",
+    "doorColor": "#23262a",
+    "sideDoorColor": "#23262a",
+    "foundationColor": "#a4a29c",
+    "deckColor": "#9c7856",
+    "railingColor": "#23262a"
   },
   "kitchen": {
     "layout": "terracotta_island",
@@ -25,9 +25,9 @@
     "hardwareColor": "#c9a45c",
     "backsplashTileId": "calacatta_gold_24",
     "showIsland": true,
-    "islandX": 5.5,
-    "islandZ": 8.6,
-    "islandRot": 0
+    "islandX": 7,
+    "islandZ": 6.25,
+    "islandRot": 1.5707963267948966
   },
   "bathrooms": {
     "main_bath": {
@@ -398,6 +398,41 @@
       "wallTileId": "paint_warm_white",
       "wallTint": "#e6e6e4",
       "tileWalls": false
+    },
+    "attic_bonus": {
+      "id": "attic_bonus",
+      "floor": "attic",
+      "name": "Attic — Bonus Room (6'-6\" Center)",
+      "rects": [
+        {
+          "x1": 18.1,
+          "z1": 10.5,
+          "x2": 40.7,
+          "z2": 22
+        },
+        {
+          "x1": 9,
+          "z1": 10.5,
+          "x2": 13,
+          "z2": 22
+        },
+        {
+          "x1": 13,
+          "z1": 10.5,
+          "x2": 18.1,
+          "z2": 13
+        },
+        {
+          "x1": 13,
+          "z1": 20.5,
+          "x2": 18.1,
+          "z2": 22
+        }
+      ],
+      "floorTileId": "oak_light",
+      "wallTileId": "paint_warm_white",
+      "wallTint": "#f4f1ea",
+      "tileWalls": false
     }
   },
   "customTiles": [],
@@ -421,13 +456,13 @@
       "id": "mw_stair_e",
       "floor": "main",
       "label": "Stairwell East Wall",
-      "x1": 11.4,
+      "x1": 8.75,
       "z1": 10.5,
       "x2": 18.1,
       "z2": 10.5,
       "height": 7.75,
       "thick": 0.42,
-      "hasDoor": true,
+      "hasDoor": false,
       "doorOffset": 0.32,
       "doorWidth": 2.67,
       "color": "#f3f0e9"
@@ -436,13 +471,13 @@
       "id": "mw_stair_n",
       "floor": "main",
       "label": "Stairwell / Kitchen Wall",
-      "x1": 11.4,
+      "x1": 8.75,
       "z1": 10.5,
-      "x2": 11.4,
-      "z2": 15.2,
+      "x2": 8.75,
+      "z2": 15.25,
       "height": 7.75,
       "thick": 0.42,
-      "hasDoor": false,
+      "hasDoor": true,
       "doorOffset": 0.5,
       "doorWidth": 2.67,
       "color": "#f3f0e9"
@@ -806,6 +841,111 @@
       "doorOffset": 0.5,
       "doorWidth": 4,
       "color": "#f2efe8"
+    },
+    {
+      "id": "aw_east_knee",
+      "floor": "attic",
+      "label": "Attic East Knee Wall",
+      "x1": 9,
+      "z1": 10.5,
+      "x2": 40.7,
+      "z2": 10.5,
+      "height": 3.9,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "aw_west_knee",
+      "floor": "attic",
+      "label": "Attic West Knee Wall",
+      "x1": 9,
+      "z1": 22,
+      "x2": 40.7,
+      "z2": 22,
+      "height": 5,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "aw_north_end",
+      "floor": "attic",
+      "label": "Attic North End Wall",
+      "x1": 9,
+      "z1": 10.5,
+      "x2": 9,
+      "z2": 22,
+      "height": 5.2,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "aw_south_end",
+      "floor": "attic",
+      "label": "Attic South End Wall",
+      "x1": 40.7,
+      "z1": 10.5,
+      "x2": 40.7,
+      "z2": 22,
+      "height": 5.2,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "aw_pony_s",
+      "floor": "attic",
+      "label": "Stair Pony Wall South (42\")",
+      "x1": 18.1,
+      "z1": 13,
+      "x2": 18.1,
+      "z2": 20.5,
+      "height": 3.5,
+      "thick": 0.38,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "aw_pony_w",
+      "floor": "attic",
+      "label": "Stair Pony Wall West (42\")",
+      "x1": 13,
+      "z1": 20.5,
+      "x2": 18.1,
+      "z2": 20.5,
+      "height": 3.5,
+      "thick": 0.38,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
+    },
+    {
+      "id": "aw_pony_n",
+      "floor": "attic",
+      "label": "Stair Pony Wall North (42\")",
+      "x1": 13,
+      "z1": 15.2,
+      "x2": 13,
+      "z2": 20.5,
+      "height": 3.5,
+      "thick": 0.38,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f3f0e9"
     }
   ],
   "items": [
@@ -925,6 +1065,32 @@
       "h": 5,
       "rot": 0,
       "color": "#9ba3ab"
+    },
+    {
+      "id": "it_attic_sofa",
+      "floor": "attic",
+      "type": "sofa",
+      "label": "Attic Lounge Sofa",
+      "x": 30,
+      "z": 16.5,
+      "w": 7,
+      "d": 3,
+      "h": 2.5,
+      "rot": 0,
+      "color": "#61717d"
+    },
+    {
+      "id": "it_attic_desk",
+      "floor": "attic",
+      "type": "table",
+      "label": "Attic Office Desk",
+      "x": 37.5,
+      "z": 16.5,
+      "w": 2.6,
+      "d": 5.2,
+      "h": 2.5,
+      "rot": 0,
+      "color": "#9c734c"
     }
   ]
 }

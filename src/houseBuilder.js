@@ -9,6 +9,8 @@ const HouseBuilder = (() => {
   const BASE_H = 7.0;
   const MAIN_Y = 7.67; // 7'-8" floor-to-floor per Sheet A6
   const MAIN_H = 7.75; // 7'-9" ceiling per Twindo 2nd Floor Plan
+  const ATTIC_Y = 15.85; // Attic bonus room finished floor above Main Level ceiling joists
+  const ATTIC_H = 6.5;   // ~6'-6" center height under main roof ridge
 
   // Helper: create a box with clean world-scaled UVs on all 6 faces
   function makeWorldUVBox(w, h, d, tileW = 1, tileH = 1) {
@@ -255,6 +257,7 @@ const HouseBuilder = (() => {
       site: new THREE.Group(),
       basement: new THREE.Group(),
       main: new THREE.Group(),
+      attic: new THREE.Group(),
       roof: new THREE.Group(),
       exteriorShell: new THREE.Group(),
       selectableWalls: [],
@@ -262,7 +265,7 @@ const HouseBuilder = (() => {
       roomFloorMeshes: []
     };
 
-    root.add(groups.site, groups.basement, groups.main, groups.roof);
+    root.add(groups.site, groups.basement, groups.main, groups.attic, groups.roof);
 
     const ext = state.exterior;
 
@@ -351,12 +354,18 @@ const HouseBuilder = (() => {
 
     // Movable Furniture & Fixtures
     state.items.forEach(item => {
-      const targetGroup = item.floor === 'main' ? groups.main : groups.basement;
-      const floorY = item.floor === 'main' ? MAIN_Y : BASE_Y;
+      const targetGroup = item.floor === 'attic' ? groups.attic : (item.floor === 'main' ? groups.main : groups.basement);
+      const floorY = item.floor === 'attic' ? ATTIC_Y : (item.floor === 'main' ? MAIN_Y : BASE_Y);
       const mesh = buildFurnitureItem(item, floorY);
       targetGroup.add(mesh);
       groups.selectableItems.push(mesh);
     });
+
+    // ============================================================
+    // 3B. ATTIC BONUS ROOM (y = 15.85..22.35, 6'-6" center, U-shaped 42" stair pony wall & stairs from Main Floor!)
+    // ============================================================
+    buildAtticBonusRoom(groups.attic, groups.main, brickMat, brickMaps, concMat);
+    buildFloorRoomsAndInterior(groups.attic, state, 'attic', ATTIC_Y, ATTIC_H, groups, onAsyncTexture);
 
     // ============================================================
     // 4. MAIN SIDE-GABLE ROOF + KITCHEN GABLE ROOF + CHIMNEY + GABLES
@@ -1527,26 +1536,55 @@ const HouseBuilder = (() => {
   }
 
   // ------------------------------------------------------------
-  // STAIRS & DOUBLE-STORY BRICK FIREPLACE
+  // STAIRS (EXACT L-SHAPED MAIN <-> BASEMENT!) & DOUBLE-STORY BRICK FIREPLACE
   // ------------------------------------------------------------
   function buildStairsAndFireplaces(baseGroup, mainGroup, brickMat, brickMaps) {
     const treadMat = new THREE.MeshStandardMaterial({ color: 0xb98c58, roughness: 0.65 });
     const riserMat = new THREE.MeshStandardMaterial({ color: 0xf0ede6, roughness: 0.7 });
 
-    // 12 Steps ascending from Basement (x=15.0, z=15.8, y=0) Eastward toward Main Level (z=10.5, y=7.67)
-    const steps = 12;
-    for (let i = 0; i < steps; i++) {
-      const sy = (i + 1) * (MAIN_Y / steps);
-      const sz = 16.0 - i * 0.46;
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 0.85), treadMat);
-      tread.position.set(14.8, sy, sz);
+    // Exact L-Shaped Staircase from Floor 1 & Floor 2 plans:
+    //   From Basement (y=0) at Hallway exit west of Fireplace (x=18.0, z=19.2):
+    //   - Lower Landing at x=16.0, z=19.2 (y=0.3)
+    //   - Flight 1 (5 steps): climbs EAST (-Z) from z=18.2 -> z=14.6 along x=16.0 (north of Fireplace!)
+    //   - Corner Mid-Landing at x=16.0, z=12.8 (y=3.1)
+    //   - Flight 2 (7 steps): turns 90° LEFT climbing NORTH (-X) from x=14.4 -> x=9.2 along z=12.8,
+    //     arriving at Main Level (y=7.67) right between Kitchen & Dining Room!
+    const totalRise = MAIN_Y; // 7.67'
+    const totalSteps = 13;
+    const stepH = totalRise / totalSteps;
+
+    // Flight 1: 5 steps climbing East (-Z) from Basement Hallway side
+    for (let i = 0; i < 5; i++) {
+      const sy = (i + 1) * stepH;
+      const sz = 18.2 - i * 0.72;
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.16, 0.78), treadMat);
+      tread.position.set(15.8, sy, sz);
       tread.castShadow = true;
       tread.receiveShadow = true;
-      baseGroup.add(tread);
+      const riser = new THREE.Mesh(new THREE.BoxGeometry(3.0, stepH, 0.08), riserMat);
+      riser.position.set(15.8, sy - stepH / 2, sz + 0.36);
+      baseGroup.add(tread, riser);
+    }
 
-      const riser = new THREE.Mesh(new THREE.BoxGeometry(3.2, MAIN_Y / steps, 0.1), riserMat);
-      riser.position.set(14.8, sy - (MAIN_Y / steps) / 2, sz + 0.38);
-      baseGroup.add(riser);
+    // Corner Mid-Landing (x=14.3..17.3, z=11.3..14.4)
+    const midY = 5.5 * stepH;
+    const midLand = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.24, 3.1), treadMat);
+    midLand.position.set(15.8, midY, 12.85);
+    midLand.castShadow = true;
+    midLand.receiveShadow = true;
+    baseGroup.add(midLand);
+
+    // Flight 2: 7 steps turning 90° Left climbing North (-X) up to Kitchen/Dining opening (x=9.2, z=12.85)
+    for (let i = 0; i < 7; i++) {
+      const sy = midY + (i + 1) * stepH;
+      const sx = 14.0 - i * 0.74;
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 3.0), treadMat);
+      tread.position.set(sx, sy, 12.85);
+      tread.castShadow = true;
+      tread.receiveShadow = true;
+      const riser = new THREE.Mesh(new THREE.BoxGeometry(0.08, stepH, 3.0), riserMat);
+      riser.position.set(sx + 0.36, sy - stepH / 2, 12.85);
+      baseGroup.add(tread, riser);
     }
 
     // Main Level Brick Fireplace (facing Living Room +X at x = 18.1, z = 14.5)
@@ -1563,6 +1601,98 @@ const HouseBuilder = (() => {
     const baseFp = new THREE.Mesh(makeWorldUVBox(1.6, BASE_H - 0.1, 4.4, brickMaps.tileW, brickMaps.tileH), brickMat);
     baseFp.position.set(18.6, BASE_Y + (BASE_H - 0.1) / 2, 14.5);
     baseGroup.add(baseFp);
+  }
+
+  // ------------------------------------------------------------
+  // ATTIC BONUS ROOM (6'-6" center height, 42" U-shaped stair pony wall & Main-to-Attic stairs!)
+  // ------------------------------------------------------------
+  function buildAtticBonusRoom(atticGroup, mainGroup, brickMat, brickMaps, concMat) {
+    const subMat = new THREE.MeshStandardMaterial({ color: 0xd9d5cc, roughness: 0.85 });
+    const treadMat = new THREE.MeshStandardMaterial({ color: 0xb98c58, roughness: 0.62 });
+    const riserMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.72 });
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x9c7248, roughness: 0.52 });
+
+    // Attic subfloor plates framing the exact stairwell cutout (x = 13.0..18.1, z = 13.0..20.5)
+    const addSub = (x1, z1, x2, z2) => {
+      const w = x2 - x1, d = z2 - z1;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.42, d), subMat);
+      m.position.set((x1 + x2) / 2, ATTIC_Y - 0.21, (z1 + z2) / 2);
+      m.receiveShadow = true;
+      m.castShadow = true;
+      atticGroup.add(m);
+    };
+    addSub(18.1, 10.3, 40.9, 22.2); // South main bonus space (22.8' x 11.9')
+    addSub(8.8, 10.3, 13.0, 22.2);  // North landing & bonus space (4.2' x 11.9')
+    addSub(13.0, 10.3, 18.1, 13.0); // East walkway strip along stairwell
+    addSub(13.0, 20.5, 18.1, 22.2); // West strip along stairwell
+
+    // Crisp wood handrail cap atop the 42" (3.5') U-shaped stair safety pony wall!
+    const ponyCapY = ATTIC_Y + 3.55;
+    const capS = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 7.65), capMat);
+    capS.position.set(18.1, ponyCapY, 16.75);
+    const capW = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.12, 0.54), capMat);
+    capW.position.set(15.55, ponyCapY, 20.5);
+    const capN = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 5.45), capMat);
+    capN.position.set(13.0, ponyCapY, 17.85);
+    atticGroup.add(capS, capW, capN);
+
+    // Brick chimney pass-through rising cleanly beside the stair opening
+    const atticChim = new THREE.Mesh(makeWorldUVBox(2.0, ATTIC_H, 2.2, brickMaps.tileW, brickMaps.tileH), brickMat);
+    atticChim.position.set(18.3, ATTIC_Y + ATTIC_H / 2, 15.2);
+    atticChim.castShadow = true;
+    atticGroup.add(atticChim);
+
+    // Architectural ridge beam at 6'-6" center height (z = 18.27, y = ATTIC_Y + 6.5) for scale reference
+    const ridgeBeam = new THREE.Mesh(new THREE.BoxGeometry(31.7, 0.28, 0.32), capMat);
+    ridgeBeam.position.set(24.85, ATTIC_Y + ATTIC_H - 0.14, 18.27);
+    atticGroup.add(ridgeBeam);
+
+    // === MAIN-TO-ATTIC STAIRCASE (Enters from Main Floor Door next to Fireplace at x=18.1, z=18.8!) ===
+    // Follows the red arrow on Page 2:
+    //   Flight 1 (4 steps): starts at Main Floor (y=7.67) going NORTH (-X) from x=17.8 -> x=15.0 at z=18.8
+    //   Mid-Landing at (x=15.4, z=18.8, y=10.3)
+    //   Flight 2 (7 steps): turns 90° RIGHT heading EAST (-Z) from z=17.5 -> z=13.5 along x=15.5
+    //   Upper Landing at (x=15.5, z=12.4, y=14.4)
+    //   Flight 3 (2 steps): turns 90° LEFT heading NORTH (-X) to exit into Attic at x=13.0, z=13.8 (y=15.85)!
+    const totalRise = ATTIC_Y - MAIN_Y; // 8.18'
+    const stepH = totalRise / 13;
+
+    const addStep = (x, y, z, w, d) => {
+      const tr = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, d), treadMat);
+      tr.position.set(x, y, z);
+      tr.castShadow = true;
+      tr.receiveShadow = true;
+      const rs = new THREE.Mesh(new THREE.BoxGeometry(w, stepH, 0.08), riserMat);
+      rs.position.set(x, y - stepH / 2, z);
+      atticGroup.add(tr, rs);
+    };
+
+    // Flight 1: 4 steps going North (-X) from door next to fireplace
+    for (let i = 0; i < 4; i++) {
+      const sy = MAIN_Y + (i + 1) * stepH;
+      const sx = 17.7 - i * 0.68;
+      addStep(sx, sy, 18.9, 0.72, 2.5);
+    }
+    // Lower corner landing (turns East)
+    const land1Y = MAIN_Y + 4.5 * stepH;
+    const land1 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 2.7), treadMat);
+    land1.position.set(14.8, land1Y, 18.9);
+    atticGroup.add(land1);
+
+    // Flight 2: 7 steps climbing East (-Z) above basement stairwell
+    for (let i = 0; i < 7; i++) {
+      const sy = land1Y + (i + 1) * stepH;
+      const sz = 17.3 - i * 0.68;
+      addStep(15.6, sy, sz, 2.6, 0.72);
+    }
+    // Upper corner landing (turns North & exits onto Attic Bonus Room floor!)
+    const land2Y = land1Y + 7.5 * stepH;
+    const land2 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, 2.2), treadMat);
+    land2.position.set(15.4, land2Y, 13.8);
+    atticGroup.add(land2);
+
+    // Final step onto Attic floor at x = 13.6, z = 14.0
+    addStep(13.6, ATTIC_Y - 0.32, 14.0, 0.9, 2.1);
   }
 
   // ------------------------------------------------------------
@@ -1639,5 +1769,5 @@ const HouseBuilder = (() => {
     return g;
   }
 
-  return { buildHouse, getTileById, BASE_Y, MAIN_Y };
+  return { buildHouse, getTileById, BASE_Y, MAIN_Y, ATTIC_Y };
 })();

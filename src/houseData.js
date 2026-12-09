@@ -620,6 +620,18 @@ function createDefaultHouseState() {
         id: 'base_utility', floor: 'basement', name: 'Basement — Utility Room',
         rects: [{ x1: 8.5, z1: 15.3, x2: 13.5, z2: 19.5 }],
         floorTileId: 'concrete_greige', wallTileId: 'paint_warm_white', wallTint: '#e6e6e4', tileWalls: false
+      },
+
+      // ATTIC BONUS ROOM (6'-6" Center Height under Main Gable Roof, w/ Stair Cutout & 42" U-Shaped Pony Wall)
+      attic_bonus: {
+        id: 'attic_bonus', floor: 'attic', name: 'Attic — Bonus Room (6\'-6" Center)',
+        rects: [
+          { x1: 18.1, z1: 10.5, x2: 40.7, z2: 22.0 },
+          { x1: 9.0, z1: 10.5, x2: 13.0, z2: 22.0 },
+          { x1: 13.0, z1: 10.5, x2: 18.1, z2: 13.0 },
+          { x1: 13.0, z1: 20.5, x2: 18.1, z2: 22.0 }
+        ],
+        floorTileId: 'oak_light', wallTileId: 'paint_warm_white', wallTint: '#f4f1ea', tileWalls: false
       }
     },
 
@@ -657,7 +669,16 @@ function createDefaultHouseState() {
       { id: 'bw_pbath_s', floor: 'basement', label: 'Primary Bath / WIC Wall (Vanity)', x1: 35.0, z1: 15.2, x2: 35.0, z2: 23.6, height: 7.0, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f2efe8' },
       { id: 'bw_swbath_e', floor: 'basement', label: 'SW Bath & Laundry East Wall', x1: 27.4, z1: 23.6, x2: 40.8, z2: 23.6, height: 7.0, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f2efe8' },
       { id: 'bw_swbath_s', floor: 'basement', label: 'SW Bath / Laundry Wall (10N)', x1: 35.5, z1: 23.6, x2: 35.5, z2: 29.5, height: 7.0, thick: 0.4, hasDoor: true, doorOffset: 0.36, doorWidth: 2.5, color: '#f2efe8' },
-      { id: 'bw_hall_cl', floor: 'basement', label: 'Hallway West Closet Front (7N/8N)', x1: 20.5, z1: 27.2, x2: 27.4, z2: 27.2, height: 7.0, thick: 0.35, hasDoor: true, doorOffset: 0.5, doorWidth: 4.0, color: '#f2efe8' }
+      { id: 'bw_hall_cl', floor: 'basement', label: 'Hallway West Closet Front (7N/8N)', x1: 20.5, z1: 27.2, x2: 27.4, z2: 27.2, height: 7.0, thick: 0.35, hasDoor: true, doorOffset: 0.5, doorWidth: 4.0, color: '#f2efe8' },
+
+      // === ATTIC BONUS ROOM WALLS (Main Knee Walls + 42" U-Shaped Stair Guard Pony Wall) ===
+      { id: 'aw_east_knee', floor: 'attic', label: 'Attic East Knee Wall', x1: 9.0, z1: 10.5, x2: 40.7, z2: 10.5, height: 3.9, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_west_knee', floor: 'attic', label: 'Attic West Knee Wall', x1: 9.0, z1: 22.0, x2: 40.7, z2: 22.0, height: 5.0, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_north_end', floor: 'attic', label: 'Attic North End Wall', x1: 9.0, z1: 10.5, x2: 9.0, z2: 22.0, height: 5.2, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_south_end', floor: 'attic', label: 'Attic South End Wall', x1: 40.7, z1: 10.5, x2: 40.7, z2: 22.0, height: 5.2, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_pony_s', floor: 'attic', label: 'Stair Pony Wall South (42")', x1: 18.1, z1: 13.0, x2: 18.1, z2: 20.5, height: 3.5, thick: 0.38, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_pony_w', floor: 'attic', label: 'Stair Pony Wall West (42")', x1: 13.0, z1: 20.5, x2: 18.1, z2: 20.5, height: 3.5, thick: 0.38, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_pony_n', floor: 'attic', label: 'Stair Pony Wall North (42")', x1: 13.0, z1: 15.2, x2: 13.0, z2: 20.5, height: 3.5, thick: 0.38, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' }
     ],
 
     // Movable Furniture & Remodel Fixtures (click to select & drag directly on the floor!)
@@ -672,7 +693,10 @@ function createDefaultHouseState() {
       { id: 'it_base_pbed', floor: 'basement', type: 'bed_king', label: 'Primary King Bed', x: 34.4, z: 8.6, w: 6.4, d: 6.8, h: 2.3, rot: Math.PI, color: '#dfd9ce' },
       { id: 'it_base_nebed', floor: 'basement', type: 'bed_queen', label: 'NE Bedroom Queen Bed', x: 16.8, z: 6.2, w: 5.2, d: 6.6, h: 2.2, rot: Math.PI, color: '#ccd4db' },
       { id: 'it_washer', floor: 'basement', type: 'washer', label: 'Washer & Dryer', x: 38.2, z: 27.6, w: 4.8, d: 2.4, h: 3.2, rot: 0, color: '#e8ebee' },
-      { id: 'it_waterheater', floor: 'basement', type: 'water_heater', label: 'Water Heater (WH)', x: 11.2, z: 17.5, w: 2.0, d: 2.0, h: 5.0, rot: 0, color: '#9ba3ab' }
+      { id: 'it_waterheater', floor: 'basement', type: 'water_heater', label: 'Water Heater (WH)', x: 11.2, z: 17.5, w: 2.0, d: 2.0, h: 5.0, rot: 0, color: '#9ba3ab' },
+      // Attic Bonus Room
+      { id: 'it_attic_sofa', floor: 'attic', type: 'sofa', label: 'Attic Lounge Sofa', x: 30.0, z: 16.5, w: 7.0, d: 3.0, h: 2.5, rot: 0, color: '#61717d' },
+      { id: 'it_attic_desk', floor: 'attic', type: 'table', label: 'Attic Office Desk', x: 37.5, z: 16.5, w: 2.6, d: 5.2, h: 2.5, rot: 0, color: '#9c734c' }
     ]
   };
 }
