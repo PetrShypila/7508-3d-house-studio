@@ -3828,36 +3828,73 @@ const HouseBuilder = (() => {
     return g;
   }
 
-  // Build realistic exterior door with frame, optional upper glass & handle
-  function makeDoorMesh(w, h, doorMat, trimMat, glassMat, withWindow = false, withSidelights = false) {
+  // Build realistic exterior door with full wood frame, jambs, sill, optional upper glass & framed sidelights
+  function makeDoorMesh(w, h, doorMat, trimMat, glassMat, withWindow = false, withSidelights = false, totalOpeningW = null) {
     const g = new THREE.Group();
-    const f = 0.2;
-    const d = 0.42;
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(w - 0.16, h - 0.12, 0.18), doorMat);
-    panel.position.set(w / 2, h / 2, 0);
+    const headH = 0.16;
+    const sillH = 0.12;
+    const jambW = 0.16;
+    const d = 0.64; // Full wall-depth wood frame (wraps cleanly through 0.55'–0.60' exterior walls)
+
+    // Door slab fits tightly inside left/right door jambs, header, and threshold (zero light gaps!)
+    const panelW = w - jambW + 0.02;
+    const panelH = h - headH - sillH + 0.04;
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(panelW, panelH, 0.18), doorMat);
+    panel.position.set(w / 2, sillH + panelH / 2 - 0.02, 0);
     panel.castShadow = true;
+    panel.receiveShadow = true;
     g.add(panel);
 
-    // Trim
-    const top = new THREE.Mesh(new THREE.BoxGeometry(w + (withSidelights ? 2.2 : 0.2), f, d), trimMat);
-    top.position.set(w / 2, h - f / 2, 0);
-    g.add(top);
-
-    const handle = new THREE.Mesh(
-      new THREE.SphereGeometry(0.11, 10, 10),
-      new THREE.MeshStandardMaterial({ color: 0x22252a, metalness: 0.7, roughness: 0.3 })
-    );
-    handle.position.set(w - 0.45, 3.1, 0.15);
-    g.add(handle);
+    // Door handles (exterior & interior)
+    const knobMat = new THREE.MeshStandardMaterial({ color: 0x22252a, metalness: 0.7, roughness: 0.3 });
+    [0.14, -0.14].forEach(kz => {
+      const handle = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), knobMat);
+      handle.position.set(w - 0.42, 3.1, kz);
+      g.add(handle);
+    });
 
     if (withWindow) {
-      const gl = new THREE.Mesh(new THREE.BoxGeometry(w * 0.62, h * 0.42, 0.21), glassMat);
-      gl.position.set(w / 2, h * 0.67, 0);
+      const gl = new THREE.Mesh(new THREE.BoxGeometry(panelW * 0.62, panelH * 0.42, 0.21), glassMat);
+      gl.position.set(w / 2, sillH + panelH * 0.68, 0);
       g.add(gl);
     }
 
-    // Iconic Mid-Century Glass-Block Sidelights (8E & 9E from Sheet A3 & Photo 23!)
     if (withSidelights) {
+      // Exact opening span (default 4.30' for Front Entry 7E with 8E & 9E glass-block sidelights)
+      const fullW = totalOpeningW || (w + 1.63);
+      const sideSpan = (fullW - w) / 2; // space from door jamb center to brick opening on each side
+      const outerJambW = 0.16;
+      const innerMullW = 0.18;
+
+      // Full-width wood header & bottom threshold/sill
+      const top = new THREE.Mesh(new THREE.BoxGeometry(fullW + 0.06, headH, d + 0.02), trimMat);
+      top.position.set(w / 2, h - headH / 2, 0);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(fullW + 0.06, sillH, d + 0.04), trimMat);
+      sill.position.set(w / 2, sillH / 2, 0);
+      g.add(top, sill);
+
+      // 4 full-height vertical wood frame posts:
+      // 1) Outer left jamb (brick -> left sidelight), 2) Inner left mullion (left sidelight -> door),
+      // 3) Inner right mullion (door -> right sidelight), 4) Outer right jamb (right sidelight -> brick)
+      const outerLeftX = -sideSpan + outerJambW / 2 - 0.01;
+      const innerLeftX = 0;
+      const innerRightX = w;
+      const outerRightX = w + sideSpan - outerJambW / 2 + 0.01;
+
+      [
+        [outerLeftX, outerJambW + 0.02],
+        [innerLeftX, innerMullW],
+        [innerRightX, innerMullW],
+        [outerRightX, outerJambW + 0.02]
+      ].forEach(([px, pw]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(pw, h, d), trimMat);
+        post.position.set(px, h / 2, 0);
+        post.castShadow = true;
+        post.receiveShadow = true;
+        g.add(post);
+      });
+
+      // Iconic Mid-Century Glass-Block Sidelights fitted tightly between outer jamb & inner mullion on BOTH sides!
       const gbMat = new THREE.MeshStandardMaterial({
         color: 0xfef3d6,
         emissive: 0xffd28a,
@@ -3867,16 +3904,38 @@ const HouseBuilder = (() => {
         transparent: true,
         opacity: 0.85
       });
-      [-0.65, w + 0.65].forEach(sx => {
-        const col = new THREE.Mesh(new THREE.BoxGeometry(0.95, h - 0.2, 0.3), gbMat);
-        col.position.set(sx, h / 2, 0);
+
+      const leftGlassMin = -sideSpan + outerJambW;
+      const leftGlassMax = -innerMullW / 2;
+      const rightGlassMin = w + innerMullW / 2;
+      const rightGlassMax = w + sideSpan - outerJambW;
+      const glassH = h - headH - sillH + 0.04;
+      const glassY = sillH + glassH / 2 - 0.02;
+
+      [
+        [(leftGlassMin + leftGlassMax) / 2, (leftGlassMax - leftGlassMin) + 0.04],
+        [(rightGlassMin + rightGlassMax) / 2, (rightGlassMax - rightGlassMin) + 0.04]
+      ].forEach(([sx, sw]) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(sw, glassH, 0.30), gbMat);
+        col.position.set(sx, glassY, 0);
         g.add(col);
         for (let row = 1; row < 10; row++) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.05, 0.32), trimMat);
-          bar.position.set(sx, (h / 10) * row, 0);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.05, 0.34), trimMat);
+          bar.position.set(sx, sillH + ((h - headH - sillH) / 10) * row, 0);
           g.add(bar);
         }
       });
+    } else {
+      // Standard exterior door: complete 4-sided wood frame (header, sill, left & right jambs)
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, headH, d), trimMat);
+      top.position.set(w / 2, h - headH / 2, 0);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, sillH, d + 0.02), trimMat);
+      sill.position.set(w / 2, sillH / 2, 0);
+      const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(jambW, h, d), trimMat);
+      leftJamb.position.set(jambW / 2 - 0.01, h / 2, 0);
+      const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(jambW, h, d), trimMat);
+      rightJamb.position.set(w - jambW / 2 + 0.01, h / 2, 0);
+      g.add(top, sill, leftJamb, rightJamb);
     }
     return g;
   }
@@ -4346,8 +4405,8 @@ const HouseBuilder = (() => {
     win10E.position.set(18.1 + 1.0, MAIN_Y + 2.33, 30.45);
     group.add(win10E);
 
-    const frontDoor = makeDoorMesh(2.67, 6.67, doorMat, trimMat, glassMat, false, true);
-    frontDoor.position.set(18.1 + 9.42, MAIN_Y, 30.45);
+    const frontDoor = makeDoorMesh(2.67, 6.67, doorMat, trimMat, glassMat, false, true, 4.3);
+    frontDoor.position.set(18.1 + 8.6 + (4.3 - 2.67) / 2, MAIN_Y, 30.45);
     group.add(frontDoor);
 
     // Front Concrete Entry Step
