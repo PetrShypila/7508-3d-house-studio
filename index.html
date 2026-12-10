@@ -5063,13 +5063,13 @@ const HouseBuilder = (() => {
       const yMid = wetH / 2;
       const addSurround = (pw, ph, px, py, pz, rotY, holeOps = null) => {
         const mat = TextureEngine.createTileMaterial(shWallTile, pw, ph, onAsyncTexture);
+        mat.side = THREE.DoubleSide;
         if (holeOps && holeOps.length) {
           const m = makeWallWithOpenings(pw, ph, 0.03, holeOps, mat, pw, ph);
           m.position.set(px, 0, pz - pw / 2);
           m.rotation.y = rotY;
           bg.add(m);
         } else {
-          mat.side = THREE.DoubleSide;
           const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
           m.position.set(px, py, pz);
           m.rotation.y = rotY;
@@ -5159,8 +5159,9 @@ const HouseBuilder = (() => {
     // South window wall: 5'-5" Tub/Shower (x=38.1..40.7, z=17.0..22.1) + Linen Closet 13E (SE corner x=38.2..40.7, z=14.9..16.9)
     // East wall: Toilet (x=36.5, z=15.8 facing +Z West) | West wall: Vanity Sink (x=36.5, z=21.2 facing -Z East)
     if (bath.id === 'main_bath') {
-      // Cut out Main Bath South high window (z=18.2..20.53 -> local 1.25..3.58 along 5.2' tub wall, y=3.65..6.2)
-      addWetZone(39.4, 19.55, 2.6, 5.2, '-x', ft === 'half_bath' ? 'tub' : ft, [{ x: 1.25, y: 3.65, w: 2.35, h: 2.55 }]);
+      // Tub spans z=16.92..22.04 (all 3 surround walls sit cleanly inside linen closet 16.85, south wall 40.73, and west wall 22.09!)
+      // Cut out Main Bath South high window (z=18.2..20.53 -> local 1.28..3.63 along 5.12' tub wall, y=3.65..6.2)
+      addWetZone(39.4, 19.48, 2.56, 5.12, '-x', ft === 'half_bath' ? 'tub' : ft, [{ x: 1.28, y: 3.65, w: 2.35, h: 2.55 }]);
       addClosetBox(39.45, 15.85, 2.5, 2.0);
       addToilet(36.5, 15.8, '+z');
       addVanity(36.5, 21.3, 2.3, 1.7, 1, '+z');
