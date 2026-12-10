@@ -158,17 +158,32 @@ const WallEditor2D = (() => {
       ctx.lineTo(p2.cx, p2.cy);
       ctx.stroke();
 
-      // Door gap marker
+      // Door gap marker (directly draggable along the wall!)
       if (w.hasDoor) {
         const off = w.doorOffset ?? 0.5;
+        const dw = Math.min(len - 0.5, w.doorWidth || 2.5);
+        const halfFrac = (dw * 0.5) / Math.max(0.5, len);
+        const tA = Math.max(0.03, off - halfFrac);
+        const tB = Math.min(0.97, off + halfFrac);
+        const ax = p1.cx + (p2.cx - p1.cx) * tA;
+        const ay = p1.cy + (p2.cy - p1.cy) * tA;
+        const bx = p1.cx + (p2.cx - p1.cx) * tB;
+        const by = p1.cy + (p2.cy - p1.cy) * tB;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = Math.max(6, w.thick * scale * 1.4);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
         const mx = p1.cx + (p2.cx - p1.cx) * off;
         const my = p1.cy + (p2.cy - p1.cy) * off;
-        ctx.fillStyle = '#0b1220';
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx.arc(mx, my, isSel ? 8 : 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
@@ -213,7 +228,23 @@ const WallEditor2D = (() => {
     const state = getState();
     const walls = state.walls.filter(w => w.floor === activeFloor);
 
-    // 1. Check endpoints first (generous 18px radius for finger touch!)
+    // 1. Check draggable amber DOOR handles first (generous 18px radius!)
+    for (const w of walls) {
+      if (!w.hasDoor) continue;
+      const p1 = w2c(w.x1, w.z1);
+      const p2 = w2c(w.x2, w.z2);
+      const off = w.doorOffset ?? 0.5;
+      const mx = p1.cx + (p2.cx - p1.cx) * off;
+      const my = p1.cy + (p2.cy - p1.cy) * off;
+      if (Math.hypot(pos.x - mx, pos.y - my) < 18) {
+        selectedWallId = w.id;
+        dragTarget = { wallId: w.id, end: 'door' };
+        draw();
+        return;
+      }
+    }
+
+    // 2. Check wall endpoints (generous 18px radius for finger touch!)
     for (const w of walls) {
       const p1 = w2c(w.x1, w.z1);
       const p2 = w2c(w.x2, w.z2);
@@ -265,7 +296,16 @@ const WallEditor2D = (() => {
     const w = state.walls.find(x => x.id === dragTarget.wallId);
     if (!w) return;
 
-    if (dragTarget.end === 'p1') {
+    if (dragTarget.end === 'door') {
+      const dx = w.x2 - w.x1;
+      const dz = w.z2 - w.z1;
+      const l2 = dx * dx + dz * dz;
+      if (l2 > 0.25) {
+        let t = ((wp.x - w.x1) * dx + (wp.z - w.z1) * dz) / l2;
+        t = Math.max(0.06, Math.min(0.94, t));
+        w.doorOffset = Math.round(t * 100) / 100;
+      }
+    } else if (dragTarget.end === 'p1') {
       w.x1 = wp.x; w.z1 = wp.z;
     } else if (dragTarget.end === 'p2') {
       w.x2 = wp.x; w.z2 = wp.z;

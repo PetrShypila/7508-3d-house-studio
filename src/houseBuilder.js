@@ -114,8 +114,8 @@ const HouseBuilder = (() => {
   }
 
   // Exact pentagon gable wall sitting flush atop a wall from zStart..zEnd under a gable roof
-  // with eaves at zEastEave..zWestEave and peak ridgeH at ridgeZ! Zero gap, zero floating overhang, zero poke-through.
-  function makeExactGableWall(zStart, zEnd, ridgeZ, halfSpan, ridgeH, thick, mat, tileW, tileH) {
+  // with eaves at zEastEave..zWestEave and peak ridgeH at ridgeZ! Supports optional window openings!
+  function makeExactGableWall(zStart, zEnd, ridgeZ, halfSpan, ridgeH, thick, mat, tileW, tileH, openings) {
     const width = zEnd - zStart;
     const yAt = (z) => Math.max(0.05, ridgeH * (1 - Math.abs(z - ridgeZ) / halfSpan));
     const shape = new THREE.Shape();
@@ -125,6 +125,15 @@ const HouseBuilder = (() => {
     shape.lineTo(ridgeZ - zStart, ridgeH);
     shape.lineTo(0, yAt(zStart));
     shape.closePath();
+    (openings || []).forEach(op => {
+      const hole = new THREE.Path();
+      hole.moveTo(op.x, op.y);
+      hole.lineTo(op.x + op.w, op.y);
+      hole.lineTo(op.x + op.w, op.y + op.h);
+      hole.lineTo(op.x, op.y + op.h);
+      hole.closePath();
+      shape.holes.push(hole);
+    });
     const geom = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
     const uv = geom.attributes.uv;
     for (let i = 0; i < uv.count; i++) {
@@ -364,13 +373,13 @@ const HouseBuilder = (() => {
     // ============================================================
     // 3B. ATTIC BONUS ROOM (y = 15.85..22.35, 6'-6" center, U-shaped 42" stair pony wall & stairs from Main Floor!)
     // ============================================================
-    buildAtticBonusRoom(groups.attic, groups.main, brickMat, brickMaps, concMat);
+    buildAtticBonusRoom(groups.attic, groups.main, brickMat, brickMaps, concMat, trimMat, glassMat);
     buildFloorRoomsAndInterior(groups.attic, state, 'attic', ATTIC_Y, ATTIC_H, groups, onAsyncTexture);
 
     // ============================================================
     // 4. MAIN SIDE-GABLE ROOF + KITCHEN GABLE ROOF + CHIMNEY + GABLES
     // ============================================================
-    buildRoofAndGables(groups.roof, roofMat, sidingMat, trimMat, brickMat, roofMaps, sidingMaps, brickMaps);
+    buildRoofAndGables(groups.roof, roofMat, sidingMat, trimMat, brickMat, glassMat, roofMaps, sidingMaps, brickMaps);
 
     return { root, groups };
   }
@@ -822,7 +831,7 @@ const HouseBuilder = (() => {
   // ------------------------------------------------------------
   // ROOF, GABLE LAP SIDING TRIANGLES & BRICK CHIMNEY
   // ------------------------------------------------------------
-  function buildRoofAndGables(roofGroup, roofMat, sidingMat, trimMat, brickMat, roofMaps, sidingMaps, brickMaps) {
+  function buildRoofAndGables(roofGroup, roofMat, sidingMat, trimMat, brickMat, glassMat, roofMaps, sidingMaps, brickMaps) {
     const eaveY = MAIN_Y + MAIN_H; // 15.42'
     const ridgeH = 7.4; // ~4.5:12 classic PNW ranch gable pitch!
 
@@ -892,10 +901,17 @@ const HouseBuilder = (() => {
     nGable.position.set(8.95, eaveY - 0.02, 0.0);
     roofGroup.add(nGable);
 
-    const sGable = makeExactGableWall(0.0, 36.54, mainMidZ, halfZ, ridgeH - 0.02, 0.55, sidingMat, sidingMaps.tileW, sidingMaps.tileH);
+    // South Main Gable — with 4'-0" x 2'-6" Attic Bonus Room Window centered under the ridge (z = 16.3..20.3)!
+    const atticWinOp = [{ x: 16.3, y: 2.35, w: 4.0, h: 2.5 }];
+    const sGable = makeExactGableWall(0.0, 36.54, mainMidZ, halfZ, ridgeH - 0.02, 0.55, sidingMat, sidingMaps.tileW, sidingMaps.tileH, atticWinOp);
     sGable.rotation.y = -Math.PI / 2;
     sGable.position.set(41.33, eaveY - 0.02, 0.0);
     roofGroup.add(sGable);
+
+    const atticExtWin = makeWindowMesh(4.0, 2.5, trimMat, glassMat, 2, 1);
+    atticExtWin.rotation.y = -Math.PI / 2;
+    atticExtWin.position.set(41.05, eaveY - 0.02 + 2.35, 16.3);
+    roofGroup.add(atticExtWin);
 
     // === 2. REAR COVERED DECK PORCH ROOF (ONLY over Deck x = 8.42..31.5, z = -4.7..0.0 — matches Photos 0 & 21!) ===
     const deckRoofW = 23.3;
@@ -1056,6 +1072,13 @@ const HouseBuilder = (() => {
         });
 
         const openings = [];
+        if (wall.id === 'aw_south_end' && len > 5.0) {
+          // Attic South Gable Window cutout (4'-0" x 2'-5" centered under ridge at z = 16.3..20.3!)
+          const wx = Math.max(0.5, 16.3 - Math.min(wall.z1, wall.z2));
+          if (wx + 4.0 < len - 0.3) {
+            openings.push({ x: wx, y: 1.9, w: 4.0, h: 2.5 });
+          }
+        }
         if (wall.hasDoor && len > (wall.doorWidth || 2.5) + 0.5) {
           const dw = wall.doorWidth || 2.5;
           const dh = Math.min(wall.height - 0.45, 6.55);
@@ -1435,19 +1458,26 @@ const HouseBuilder = (() => {
     }
 
     // Helper: Wet Zone (Tub OR Walk-In Shower OR Freestanding Tub)
-    function addWetZone(wetX, wetZ, wetW, wetD, openDir, ft) {
+    function addWetZone(wetX, wetZ, wetW, wetD, openDir, ft, southWinCutout = null) {
       const wetH = ceilH - 0.15;
       const yMid = wetH / 2;
-      const addSurround = (pw, ph, px, py, pz, rotY) => {
+      const addSurround = (pw, ph, px, py, pz, rotY, holeOps = null) => {
         const mat = TextureEngine.createTileMaterial(shWallTile, pw, ph, onAsyncTexture);
-        mat.side = THREE.DoubleSide;
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
-        m.position.set(px, py, pz);
-        m.rotation.y = rotY;
-        bg.add(m);
+        if (holeOps && holeOps.length) {
+          const m = makeWallWithOpenings(pw, ph, 0.03, holeOps, mat, pw, ph);
+          m.position.set(px, 0, pz - pw / 2);
+          m.rotation.y = rotY;
+          bg.add(m);
+        } else {
+          mat.side = THREE.DoubleSide;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
+          m.position.set(px, py, pz);
+          m.rotation.y = rotY;
+          bg.add(m);
+        }
       };
       if (openDir !== '-x') addSurround(wetD, wetH, wetX - wetW / 2 + 0.04, yMid, wetZ, Math.PI / 2);
-      if (openDir !== '+x') addSurround(wetD, wetH, wetX + wetW / 2 - 0.04, yMid, wetZ, -Math.PI / 2);
+      if (openDir !== '+x') addSurround(wetD, wetH, wetX + wetW / 2 - 0.04, yMid, wetZ, -Math.PI / 2, southWinCutout);
       if (openDir !== '-z') addSurround(wetW, wetH, wetX, yMid, wetZ - wetD / 2 + 0.04, 0);
       if (openDir !== '+z') addSurround(wetW, wetH, wetX, yMid, wetZ + wetD / 2 - 0.04, Math.PI);
 
@@ -1529,7 +1559,8 @@ const HouseBuilder = (() => {
     // South window wall: 5'-5" Tub/Shower (x=38.1..40.7, z=17.0..22.1) + Linen Closet 13E (SE corner x=38.2..40.7, z=14.9..16.9)
     // East wall: Toilet (x=36.5, z=15.8 facing +Z West) | West wall: Vanity Sink (x=36.5, z=21.2 facing -Z East)
     if (bath.id === 'main_bath') {
-      addWetZone(39.4, 19.55, 2.6, 5.2, '-x', ft === 'half_bath' ? 'tub' : ft);
+      // Cut out Main Bath South high window (z=18.2..20.53 -> local 1.25..3.58 along 5.2' tub wall, y=3.65..6.2)
+      addWetZone(39.4, 19.55, 2.6, 5.2, '-x', ft === 'half_bath' ? 'tub' : ft, [{ x: 1.25, y: 3.65, w: 2.35, h: 2.55 }]);
       addClosetBox(39.45, 15.85, 2.5, 2.0);
       addToilet(36.5, 15.8, '+z');
       addVanity(36.5, 21.3, 2.3, 1.7, 1, '+z');
@@ -1565,14 +1596,14 @@ const HouseBuilder = (() => {
       return;
     }
 
-    // === 4. BASEMENT NW BATH 8.3' x 5.6' (Sheet A4 Exact!) ===
-    // NE corner (x=3.9..6.4, z=0.8..4.0): 3.2' x 2.5' Shower (open +X South!)
-    // East wall under window 2E (x=6.6..9.1, z=0.7..2.4): Single Vanity facing +Z West!
-    // SE corner (x=10.2, z=1.6): Toilet against East wall facing +Z West!
+    // === 4. BASEMENT NW BATH 8.3' x 5.6' (Straightened Rectangular Room — Full-Width Shower!) ===
+    // Full North end (x=3.7..6.5, z=0.7..6.0): 2.8' x 5.3' Full-Width Walk-In Shower (fills entire space edge-to-edge, open +X South!)
+    // East wall under window 2E (x=6.8..9.3, z=0.7..2.4): Single Vanity facing +Z West!
+    // SE corner (x=10.3, z=1.6): Toilet against East wall facing +Z West!
     if (bath.id === 'base_nw_bath') {
-      addWetZone(5.15, 2.4, 2.5, 3.2, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
-      addVanity(7.85, 1.55, 2.5, 1.7, 1, '-z');
-      addToilet(10.25, 1.65, '+z');
+      addWetZone(5.1, 3.35, 2.8, 5.3, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
+      addVanity(8.05, 1.55, 2.5, 1.7, 1, '-z');
+      addToilet(10.3, 1.65, '+z');
       return;
     }
   }
@@ -1616,16 +1647,16 @@ const HouseBuilder = (() => {
     midLand.receiveShadow = true;
     baseGroup.add(midLand);
 
-    // Flight 2: 7 steps turning 90° Left climbing North (-X) up to Kitchen/Dining opening (x=9.2, z=12.85)
+    // Flight 2: 7 steps turning 90° Left climbing North (-X) up to Kitchen/Dining opening (tucked cleanly inside x >= 11.7!)
     for (let i = 0; i < 7; i++) {
       const sy = midY + (i + 1) * stepH;
-      const sx = 14.0 - i * 0.74;
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 3.0), treadMat);
+      const sx = 14.35 - i * 0.44;
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 2.9), treadMat);
       tread.position.set(sx, sy, 12.85);
       tread.castShadow = true;
       tread.receiveShadow = true;
-      const riser = new THREE.Mesh(new THREE.BoxGeometry(0.08, stepH, 3.0), riserMat);
-      riser.position.set(sx + 0.36, sy - stepH / 2, 12.85);
+      const riser = new THREE.Mesh(new THREE.BoxGeometry(0.08, stepH, 2.9), riserMat);
+      riser.position.set(sx + 0.24, sy - stepH / 2, 12.85);
       baseGroup.add(tread, riser);
     }
 
@@ -1648,7 +1679,12 @@ const HouseBuilder = (() => {
   // ------------------------------------------------------------
   // ATTIC BONUS ROOM (6'-6" center height, 42" U-shaped stair pony wall & Main-to-Attic stairs!)
   // ------------------------------------------------------------
-  function buildAtticBonusRoom(atticGroup, mainGroup, brickMat, brickMaps, concMat) {
+  function buildAtticBonusRoom(atticGroup, mainGroup, brickMat, brickMaps, concMat, trimMat, glassMat) {
+    // Attic South Window Frame (visible in Attic view when roof is hidden!)
+    const atticIntWin = makeWindowMesh(4.0, 2.5, trimMat, glassMat, 2, 1);
+    atticIntWin.rotation.y = -Math.PI / 2;
+    atticIntWin.position.set(40.7, ATTIC_Y + 1.9, 16.3);
+    atticGroup.add(atticIntWin);
     const subMat = new THREE.MeshStandardMaterial({ color: 0xd9d5cc, roughness: 0.85 });
     const treadMat = new THREE.MeshStandardMaterial({ color: 0xb98c58, roughness: 0.62 });
     const riserMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.72 });

@@ -608,23 +608,17 @@ function createDefaultHouseState() {
       },
       base_nw_bath: {
         id: 'base_nw_bath', floor: 'basement', name: 'Basement — NW Bath (8.3\'×5.6\')',
-        rects: [
-          { x1: 3.5, z1: 0.5, x2: 6.2, z2: 4.3 },
-          { x1: 6.2, z1: 0.5, x2: 11.5, z2: 6.2 }
-        ],
+        rects: [{ x1: 3.5, z1: 0.5, x2: 11.5, z2: 6.2 }],
         floorTileId: 'slate_charcoal', wallTileId: 'zellige_white', wallTint: '#eff0ed', tileWalls: true
       },
       base_nw_wic: {
         id: 'base_nw_wic', floor: 'basement', name: 'Basement — NW WIC (8.3\'×9.7\')',
-        rects: [
-          { x1: 3.5, z1: 4.3, x2: 6.2, z2: 15.3 },
-          { x1: 6.2, z1: 6.2, x2: 11.5, z2: 15.3 }
-        ],
+        rects: [{ x1: 3.5, z1: 6.2, x2: 11.5, z2: 15.3 }],
         floorTileId: 'oak_light', wallTileId: 'paint_warm_white', wallTint: '#f2efe8', tileWalls: false
       },
       base_utility: {
-        id: 'base_utility', floor: 'basement', name: 'Basement — Utility Room',
-        rects: [{ x1: 8.5, z1: 15.3, x2: 13.5, z2: 19.5 }],
+        id: 'base_utility', floor: 'basement', name: 'Basement — Utility Room (Under Stairs)',
+        rects: [{ x1: 11.5, z1: 11.0, x2: 17.5, z2: 15.8 }],
         floorTileId: 'concrete_greige', wallTileId: 'paint_warm_white', wallTint: '#e6e6e4', tileWalls: false
       },
 
@@ -699,7 +693,7 @@ function createDefaultHouseState() {
       { id: 'it_base_pbed', floor: 'basement', type: 'bed_king', label: 'Primary King Bed', x: 34.4, z: 8.6, w: 6.4, d: 6.8, h: 2.3, rot: Math.PI, color: '#dfd9ce' },
       { id: 'it_base_nebed', floor: 'basement', type: 'bed_queen', label: 'NE Bedroom Queen Bed', x: 16.8, z: 6.2, w: 5.2, d: 6.6, h: 2.2, rot: Math.PI, color: '#ccd4db' },
       { id: 'it_washer', floor: 'basement', type: 'washer', label: 'Washer & Dryer', x: 38.2, z: 27.6, w: 4.8, d: 2.4, h: 3.2, rot: 0, color: '#e8ebee' },
-      { id: 'it_waterheater', floor: 'basement', type: 'water_heater', label: 'Water Heater (WH)', x: 11.2, z: 17.5, w: 2.0, d: 2.0, h: 5.0, rot: 0, color: '#9ba3ab' },
+      { id: 'it_waterheater', floor: 'basement', type: 'water_heater', label: 'Water Heater (WH)', x: 14.0, z: 14.2, w: 2.0, d: 2.0, h: 5.0, rot: 0, color: '#9ba3ab' },
       // Attic Bonus Room
       { id: 'it_attic_sofa', floor: 'attic', type: 'sofa', label: 'Attic Lounge Sofa', x: 30.0, z: 16.5, w: 7.0, d: 3.0, h: 2.5, rot: 0, color: '#61717d' },
       { id: 'it_attic_desk', floor: 'attic', type: 'table', label: 'Attic Office Desk', x: 37.5, z: 16.5, w: 2.6, d: 5.2, h: 2.5, rot: 0, color: '#9c734c' }

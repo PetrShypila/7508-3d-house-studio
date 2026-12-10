@@ -1092,6 +1092,20 @@
       addNewWall(fl);
       WallEditor2D.setSelectedId(selectedWallId);
     });
+    document.getElementById('btn2DToggleDoor').addEventListener('click', () => {
+      const sid = WallEditor2D.getSelectedId() || selectedWallId;
+      const w = state.walls.find(x => x.id === sid);
+      if (w) {
+        w.hasDoor = !w.hasDoor;
+        if (w.doorOffset == null) w.doorOffset = 0.5;
+        rebuildScene();
+        renderEditInspector();
+        WallEditor2D.draw();
+        showToast(w.hasDoor ? 'Added doorway — drag yellow dot to slide it!' : 'Removed doorway');
+      } else {
+        showToast('Tap a wall first to toggle its doorway!');
+      }
+    });
     document.getElementById('btn2DSplitWall').addEventListener('click', () => {
       const sid = WallEditor2D.getSelectedId() || selectedWallId;
       if (sid) { splitWall(sid); WallEditor2D.draw(); }
@@ -1303,6 +1317,8 @@
         const deg = Math.round((Math.atan2(w.z2 - w.z1, w.x2 - w.x1) * 180) / Math.PI);
         const box = document.createElement('div');
         box.className = 'selection-banner';
+        const doorOff = w.doorOffset ?? 0.5;
+        const doorFt = Math.max(0, doorOff * len);
         box.innerHTML = `
           <div class="selection-banner-head">
             <span>Wall: ${w.label}</span>
@@ -1312,7 +1328,17 @@
           <div class="row"><label>Angle (°)</label><input type="number" id="wAng" step="5" min="-180" max="180" value="${deg}" style="max-width:95px"></div>
           <div class="row"><label>Height (ft)</label><input type="number" id="wHgt" step="0.25" min="2.5" max="8" value="${w.height.toFixed(2)}" style="max-width:95px"></div>
           <div class="row"><label>Doorway Opening</label><input type="checkbox" id="wDoor" ${w.hasDoor ? 'checked' : ''} style="width:auto"></div>
+          ${w.hasDoor ? `
           <div class="row"><label>Door Width (ft)</label><input type="number" id="wDoorW" step="0.25" min="2" max="8" value="${(w.doorWidth || 2.5).toFixed(2)}" style="max-width:95px"></div>
+          <div class="row">
+            <label>Door Position <span id="wDoorPosVal" class="val-pill">${WallEditor2D.fmtFeetIn(doorFt)}</span></label>
+            <input type="range" id="wDoorPos" min="0.06" max="0.94" step="0.01" value="${doorOff.toFixed(2)}" style="max-width:125px">
+          </div>
+          <div class="btn-grid-2" style="margin-bottom:6px">
+            <button class="btn sm" id="wDoorL">◀ Slide Door 6"</button>
+            <button class="btn sm" id="wDoorR">Slide Door 6" ▶</button>
+          </div>
+          ` : ''}
           <div style="font-size:11px;color:var(--muted);margin:6px 0 4px">Nudge Whole Wall (6" step):</div>
           <div class="btn-grid-2" style="margin-bottom:6px">
             <button class="btn sm" id="wnN">← North</button>
@@ -1338,8 +1364,20 @@
         box.querySelector('#wLen').onchange = updateLenAng;
         box.querySelector('#wAng').onchange = updateLenAng;
         box.querySelector('#wHgt').onchange = (e) => { w.height = Math.max(2.5, Math.min(8, parseFloat(e.target.value) || 7)); rebuildScene(); };
-        box.querySelector('#wDoor').onchange = (e) => { w.hasDoor = e.target.checked; rebuildScene(); };
-        box.querySelector('#wDoorW').onchange = (e) => { w.doorWidth = Math.max(2, parseFloat(e.target.value) || 2.5); rebuildScene(); };
+        box.querySelector('#wDoor').onchange = (e) => { w.hasDoor = e.target.checked; rebuildScene(); renderEditInspector(); };
+        if (w.hasDoor) {
+          box.querySelector('#wDoorW').onchange = (e) => { w.doorWidth = Math.max(2, parseFloat(e.target.value) || 2.5); rebuildScene(); };
+          const setDoorOffset = (val) => {
+            const clamped = Math.max(0.06, Math.min(0.94, val));
+            w.doorOffset = clamped;
+            box.querySelector('#wDoorPos').value = clamped.toFixed(2);
+            box.querySelector('#wDoorPosVal').textContent = WallEditor2D.fmtFeetIn(clamped * len);
+            rebuildScene();
+          };
+          box.querySelector('#wDoorPos').oninput = (e) => setDoorOffset(parseFloat(e.target.value));
+          box.querySelector('#wDoorL').onclick = () => setDoorOffset((w.doorOffset ?? 0.5) - (0.5 / Math.max(1, len)));
+          box.querySelector('#wDoorR').onclick = () => setDoorOffset((w.doorOffset ?? 0.5) + (0.5 / Math.max(1, len)));
+        }
 
         const nudge = (dx, dz) => { w.x1 += dx; w.x2 += dx; w.z1 += dz; w.z2 += dz; rebuildScene(); };
         box.querySelector('#wnN').onclick = () => nudge(-0.5, 0);

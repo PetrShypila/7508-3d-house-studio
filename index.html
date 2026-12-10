@@ -1009,9 +1009,10 @@ select { cursor: pointer; }
         <canvas id="wall2dCanvas"></canvas>
       </div>
       <div class="modal-foot">
-        <span class="hint" style="margin:0">Drag blue endpoints to reshape/resize walls, or drag wall center to shift it.</span>
+        <span class="hint" style="margin:0">Drag blue endpoints to reshape walls, or drag yellow dots to slide doors along walls.</span>
         <div style="display:flex;gap:6px">
           <button id="btn2DAddWall" class="btn sm">+ Add Wall</button>
+          <button id="btn2DToggleDoor" class="btn sm warm">Toggle Door</button>
           <button id="btn2DSplitWall" class="btn sm primary">Split L-Shape</button>
           <button id="btn2DDelWall" class="btn sm danger">Delete</button>
         </div>
@@ -3503,23 +3504,17 @@ function createDefaultHouseState() {
       },
       base_nw_bath: {
         id: 'base_nw_bath', floor: 'basement', name: 'Basement — NW Bath (8.3\'×5.6\')',
-        rects: [
-          { x1: 3.5, z1: 0.5, x2: 6.2, z2: 4.3 },
-          { x1: 6.2, z1: 0.5, x2: 11.5, z2: 6.2 }
-        ],
+        rects: [{ x1: 3.5, z1: 0.5, x2: 11.5, z2: 6.2 }],
         floorTileId: 'slate_charcoal', wallTileId: 'zellige_white', wallTint: '#eff0ed', tileWalls: true
       },
       base_nw_wic: {
         id: 'base_nw_wic', floor: 'basement', name: 'Basement — NW WIC (8.3\'×9.7\')',
-        rects: [
-          { x1: 3.5, z1: 4.3, x2: 6.2, z2: 15.3 },
-          { x1: 6.2, z1: 6.2, x2: 11.5, z2: 15.3 }
-        ],
+        rects: [{ x1: 3.5, z1: 6.2, x2: 11.5, z2: 15.3 }],
         floorTileId: 'oak_light', wallTileId: 'paint_warm_white', wallTint: '#f2efe8', tileWalls: false
       },
       base_utility: {
-        id: 'base_utility', floor: 'basement', name: 'Basement — Utility Room',
-        rects: [{ x1: 8.5, z1: 15.3, x2: 13.5, z2: 19.5 }],
+        id: 'base_utility', floor: 'basement', name: 'Basement — Utility Room (Under Stairs)',
+        rects: [{ x1: 11.5, z1: 11.0, x2: 17.5, z2: 15.8 }],
         floorTileId: 'concrete_greige', wallTileId: 'paint_warm_white', wallTint: '#e6e6e4', tileWalls: false
       },
 
@@ -3594,7 +3589,7 @@ function createDefaultHouseState() {
       { id: 'it_base_pbed', floor: 'basement', type: 'bed_king', label: 'Primary King Bed', x: 34.4, z: 8.6, w: 6.4, d: 6.8, h: 2.3, rot: Math.PI, color: '#dfd9ce' },
       { id: 'it_base_nebed', floor: 'basement', type: 'bed_queen', label: 'NE Bedroom Queen Bed', x: 16.8, z: 6.2, w: 5.2, d: 6.6, h: 2.2, rot: Math.PI, color: '#ccd4db' },
       { id: 'it_washer', floor: 'basement', type: 'washer', label: 'Washer & Dryer', x: 38.2, z: 27.6, w: 4.8, d: 2.4, h: 3.2, rot: 0, color: '#e8ebee' },
-      { id: 'it_waterheater', floor: 'basement', type: 'water_heater', label: 'Water Heater (WH)', x: 11.2, z: 17.5, w: 2.0, d: 2.0, h: 5.0, rot: 0, color: '#9ba3ab' },
+      { id: 'it_waterheater', floor: 'basement', type: 'water_heater', label: 'Water Heater (WH)', x: 14.0, z: 14.2, w: 2.0, d: 2.0, h: 5.0, rot: 0, color: '#9ba3ab' },
       // Attic Bonus Room
       { id: 'it_attic_sofa', floor: 'attic', type: 'sofa', label: 'Attic Lounge Sofa', x: 30.0, z: 16.5, w: 7.0, d: 3.0, h: 2.5, rot: 0, color: '#61717d' },
       { id: 'it_attic_desk', floor: 'attic', type: 'table', label: 'Attic Office Desk', x: 37.5, z: 16.5, w: 2.6, d: 5.2, h: 2.5, rot: 0, color: '#9c734c' }
@@ -3719,8 +3714,8 @@ const HouseBuilder = (() => {
   }
 
   // Exact pentagon gable wall sitting flush atop a wall from zStart..zEnd under a gable roof
-  // with eaves at zEastEave..zWestEave and peak ridgeH at ridgeZ! Zero gap, zero floating overhang, zero poke-through.
-  function makeExactGableWall(zStart, zEnd, ridgeZ, halfSpan, ridgeH, thick, mat, tileW, tileH) {
+  // with eaves at zEastEave..zWestEave and peak ridgeH at ridgeZ! Supports optional window openings!
+  function makeExactGableWall(zStart, zEnd, ridgeZ, halfSpan, ridgeH, thick, mat, tileW, tileH, openings) {
     const width = zEnd - zStart;
     const yAt = (z) => Math.max(0.05, ridgeH * (1 - Math.abs(z - ridgeZ) / halfSpan));
     const shape = new THREE.Shape();
@@ -3730,6 +3725,15 @@ const HouseBuilder = (() => {
     shape.lineTo(ridgeZ - zStart, ridgeH);
     shape.lineTo(0, yAt(zStart));
     shape.closePath();
+    (openings || []).forEach(op => {
+      const hole = new THREE.Path();
+      hole.moveTo(op.x, op.y);
+      hole.lineTo(op.x + op.w, op.y);
+      hole.lineTo(op.x + op.w, op.y + op.h);
+      hole.lineTo(op.x, op.y + op.h);
+      hole.closePath();
+      shape.holes.push(hole);
+    });
     const geom = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
     const uv = geom.attributes.uv;
     for (let i = 0; i < uv.count; i++) {
@@ -3969,13 +3973,13 @@ const HouseBuilder = (() => {
     // ============================================================
     // 3B. ATTIC BONUS ROOM (y = 15.85..22.35, 6'-6" center, U-shaped 42" stair pony wall & stairs from Main Floor!)
     // ============================================================
-    buildAtticBonusRoom(groups.attic, groups.main, brickMat, brickMaps, concMat);
+    buildAtticBonusRoom(groups.attic, groups.main, brickMat, brickMaps, concMat, trimMat, glassMat);
     buildFloorRoomsAndInterior(groups.attic, state, 'attic', ATTIC_Y, ATTIC_H, groups, onAsyncTexture);
 
     // ============================================================
     // 4. MAIN SIDE-GABLE ROOF + KITCHEN GABLE ROOF + CHIMNEY + GABLES
     // ============================================================
-    buildRoofAndGables(groups.roof, roofMat, sidingMat, trimMat, brickMat, roofMaps, sidingMaps, brickMaps);
+    buildRoofAndGables(groups.roof, roofMat, sidingMat, trimMat, brickMat, glassMat, roofMaps, sidingMaps, brickMaps);
 
     return { root, groups };
   }
@@ -4427,7 +4431,7 @@ const HouseBuilder = (() => {
   // ------------------------------------------------------------
   // ROOF, GABLE LAP SIDING TRIANGLES & BRICK CHIMNEY
   // ------------------------------------------------------------
-  function buildRoofAndGables(roofGroup, roofMat, sidingMat, trimMat, brickMat, roofMaps, sidingMaps, brickMaps) {
+  function buildRoofAndGables(roofGroup, roofMat, sidingMat, trimMat, brickMat, glassMat, roofMaps, sidingMaps, brickMaps) {
     const eaveY = MAIN_Y + MAIN_H; // 15.42'
     const ridgeH = 7.4; // ~4.5:12 classic PNW ranch gable pitch!
 
@@ -4497,10 +4501,17 @@ const HouseBuilder = (() => {
     nGable.position.set(8.95, eaveY - 0.02, 0.0);
     roofGroup.add(nGable);
 
-    const sGable = makeExactGableWall(0.0, 36.54, mainMidZ, halfZ, ridgeH - 0.02, 0.55, sidingMat, sidingMaps.tileW, sidingMaps.tileH);
+    // South Main Gable — with 4'-0" x 2'-6" Attic Bonus Room Window centered under the ridge (z = 16.3..20.3)!
+    const atticWinOp = [{ x: 16.3, y: 2.35, w: 4.0, h: 2.5 }];
+    const sGable = makeExactGableWall(0.0, 36.54, mainMidZ, halfZ, ridgeH - 0.02, 0.55, sidingMat, sidingMaps.tileW, sidingMaps.tileH, atticWinOp);
     sGable.rotation.y = -Math.PI / 2;
     sGable.position.set(41.33, eaveY - 0.02, 0.0);
     roofGroup.add(sGable);
+
+    const atticExtWin = makeWindowMesh(4.0, 2.5, trimMat, glassMat, 2, 1);
+    atticExtWin.rotation.y = -Math.PI / 2;
+    atticExtWin.position.set(41.05, eaveY - 0.02 + 2.35, 16.3);
+    roofGroup.add(atticExtWin);
 
     // === 2. REAR COVERED DECK PORCH ROOF (ONLY over Deck x = 8.42..31.5, z = -4.7..0.0 — matches Photos 0 & 21!) ===
     const deckRoofW = 23.3;
@@ -4661,6 +4672,13 @@ const HouseBuilder = (() => {
         });
 
         const openings = [];
+        if (wall.id === 'aw_south_end' && len > 5.0) {
+          // Attic South Gable Window cutout (4'-0" x 2'-5" centered under ridge at z = 16.3..20.3!)
+          const wx = Math.max(0.5, 16.3 - Math.min(wall.z1, wall.z2));
+          if (wx + 4.0 < len - 0.3) {
+            openings.push({ x: wx, y: 1.9, w: 4.0, h: 2.5 });
+          }
+        }
         if (wall.hasDoor && len > (wall.doorWidth || 2.5) + 0.5) {
           const dw = wall.doorWidth || 2.5;
           const dh = Math.min(wall.height - 0.45, 6.55);
@@ -5040,19 +5058,26 @@ const HouseBuilder = (() => {
     }
 
     // Helper: Wet Zone (Tub OR Walk-In Shower OR Freestanding Tub)
-    function addWetZone(wetX, wetZ, wetW, wetD, openDir, ft) {
+    function addWetZone(wetX, wetZ, wetW, wetD, openDir, ft, southWinCutout = null) {
       const wetH = ceilH - 0.15;
       const yMid = wetH / 2;
-      const addSurround = (pw, ph, px, py, pz, rotY) => {
+      const addSurround = (pw, ph, px, py, pz, rotY, holeOps = null) => {
         const mat = TextureEngine.createTileMaterial(shWallTile, pw, ph, onAsyncTexture);
-        mat.side = THREE.DoubleSide;
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
-        m.position.set(px, py, pz);
-        m.rotation.y = rotY;
-        bg.add(m);
+        if (holeOps && holeOps.length) {
+          const m = makeWallWithOpenings(pw, ph, 0.03, holeOps, mat, pw, ph);
+          m.position.set(px, 0, pz - pw / 2);
+          m.rotation.y = rotY;
+          bg.add(m);
+        } else {
+          mat.side = THREE.DoubleSide;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
+          m.position.set(px, py, pz);
+          m.rotation.y = rotY;
+          bg.add(m);
+        }
       };
       if (openDir !== '-x') addSurround(wetD, wetH, wetX - wetW / 2 + 0.04, yMid, wetZ, Math.PI / 2);
-      if (openDir !== '+x') addSurround(wetD, wetH, wetX + wetW / 2 - 0.04, yMid, wetZ, -Math.PI / 2);
+      if (openDir !== '+x') addSurround(wetD, wetH, wetX + wetW / 2 - 0.04, yMid, wetZ, -Math.PI / 2, southWinCutout);
       if (openDir !== '-z') addSurround(wetW, wetH, wetX, yMid, wetZ - wetD / 2 + 0.04, 0);
       if (openDir !== '+z') addSurround(wetW, wetH, wetX, yMid, wetZ + wetD / 2 - 0.04, Math.PI);
 
@@ -5134,7 +5159,8 @@ const HouseBuilder = (() => {
     // South window wall: 5'-5" Tub/Shower (x=38.1..40.7, z=17.0..22.1) + Linen Closet 13E (SE corner x=38.2..40.7, z=14.9..16.9)
     // East wall: Toilet (x=36.5, z=15.8 facing +Z West) | West wall: Vanity Sink (x=36.5, z=21.2 facing -Z East)
     if (bath.id === 'main_bath') {
-      addWetZone(39.4, 19.55, 2.6, 5.2, '-x', ft === 'half_bath' ? 'tub' : ft);
+      // Cut out Main Bath South high window (z=18.2..20.53 -> local 1.25..3.58 along 5.2' tub wall, y=3.65..6.2)
+      addWetZone(39.4, 19.55, 2.6, 5.2, '-x', ft === 'half_bath' ? 'tub' : ft, [{ x: 1.25, y: 3.65, w: 2.35, h: 2.55 }]);
       addClosetBox(39.45, 15.85, 2.5, 2.0);
       addToilet(36.5, 15.8, '+z');
       addVanity(36.5, 21.3, 2.3, 1.7, 1, '+z');
@@ -5170,14 +5196,14 @@ const HouseBuilder = (() => {
       return;
     }
 
-    // === 4. BASEMENT NW BATH 8.3' x 5.6' (Sheet A4 Exact!) ===
-    // NE corner (x=3.9..6.4, z=0.8..4.0): 3.2' x 2.5' Shower (open +X South!)
-    // East wall under window 2E (x=6.6..9.1, z=0.7..2.4): Single Vanity facing +Z West!
-    // SE corner (x=10.2, z=1.6): Toilet against East wall facing +Z West!
+    // === 4. BASEMENT NW BATH 8.3' x 5.6' (Straightened Rectangular Room — Full-Width Shower!) ===
+    // Full North end (x=3.7..6.5, z=0.7..6.0): 2.8' x 5.3' Full-Width Walk-In Shower (fills entire space edge-to-edge, open +X South!)
+    // East wall under window 2E (x=6.8..9.3, z=0.7..2.4): Single Vanity facing +Z West!
+    // SE corner (x=10.3, z=1.6): Toilet against East wall facing +Z West!
     if (bath.id === 'base_nw_bath') {
-      addWetZone(5.15, 2.4, 2.5, 3.2, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
-      addVanity(7.85, 1.55, 2.5, 1.7, 1, '-z');
-      addToilet(10.25, 1.65, '+z');
+      addWetZone(5.1, 3.35, 2.8, 5.3, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
+      addVanity(8.05, 1.55, 2.5, 1.7, 1, '-z');
+      addToilet(10.3, 1.65, '+z');
       return;
     }
   }
@@ -5221,16 +5247,16 @@ const HouseBuilder = (() => {
     midLand.receiveShadow = true;
     baseGroup.add(midLand);
 
-    // Flight 2: 7 steps turning 90° Left climbing North (-X) up to Kitchen/Dining opening (x=9.2, z=12.85)
+    // Flight 2: 7 steps turning 90° Left climbing North (-X) up to Kitchen/Dining opening (tucked cleanly inside x >= 11.7!)
     for (let i = 0; i < 7; i++) {
       const sy = midY + (i + 1) * stepH;
-      const sx = 14.0 - i * 0.74;
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 3.0), treadMat);
+      const sx = 14.35 - i * 0.44;
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 2.9), treadMat);
       tread.position.set(sx, sy, 12.85);
       tread.castShadow = true;
       tread.receiveShadow = true;
-      const riser = new THREE.Mesh(new THREE.BoxGeometry(0.08, stepH, 3.0), riserMat);
-      riser.position.set(sx + 0.36, sy - stepH / 2, 12.85);
+      const riser = new THREE.Mesh(new THREE.BoxGeometry(0.08, stepH, 2.9), riserMat);
+      riser.position.set(sx + 0.24, sy - stepH / 2, 12.85);
       baseGroup.add(tread, riser);
     }
 
@@ -5253,7 +5279,12 @@ const HouseBuilder = (() => {
   // ------------------------------------------------------------
   // ATTIC BONUS ROOM (6'-6" center height, 42" U-shaped stair pony wall & Main-to-Attic stairs!)
   // ------------------------------------------------------------
-  function buildAtticBonusRoom(atticGroup, mainGroup, brickMat, brickMaps, concMat) {
+  function buildAtticBonusRoom(atticGroup, mainGroup, brickMat, brickMaps, concMat, trimMat, glassMat) {
+    // Attic South Window Frame (visible in Attic view when roof is hidden!)
+    const atticIntWin = makeWindowMesh(4.0, 2.5, trimMat, glassMat, 2, 1);
+    atticIntWin.rotation.y = -Math.PI / 2;
+    atticIntWin.position.set(40.7, ATTIC_Y + 1.9, 16.3);
+    atticGroup.add(atticIntWin);
     const subMat = new THREE.MeshStandardMaterial({ color: 0xd9d5cc, roughness: 0.85 });
     const treadMat = new THREE.MeshStandardMaterial({ color: 0xb98c58, roughness: 0.62 });
     const riserMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.72 });
@@ -5580,17 +5611,32 @@ const WallEditor2D = (() => {
       ctx.lineTo(p2.cx, p2.cy);
       ctx.stroke();
 
-      // Door gap marker
+      // Door gap marker (directly draggable along the wall!)
       if (w.hasDoor) {
         const off = w.doorOffset ?? 0.5;
+        const dw = Math.min(len - 0.5, w.doorWidth || 2.5);
+        const halfFrac = (dw * 0.5) / Math.max(0.5, len);
+        const tA = Math.max(0.03, off - halfFrac);
+        const tB = Math.min(0.97, off + halfFrac);
+        const ax = p1.cx + (p2.cx - p1.cx) * tA;
+        const ay = p1.cy + (p2.cy - p1.cy) * tA;
+        const bx = p1.cx + (p2.cx - p1.cx) * tB;
+        const by = p1.cy + (p2.cy - p1.cy) * tB;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = Math.max(6, w.thick * scale * 1.4);
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
         const mx = p1.cx + (p2.cx - p1.cx) * off;
         const my = p1.cy + (p2.cy - p1.cy) * off;
-        ctx.fillStyle = '#0b1220';
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx.arc(mx, my, isSel ? 8 : 6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
@@ -5635,7 +5681,23 @@ const WallEditor2D = (() => {
     const state = getState();
     const walls = state.walls.filter(w => w.floor === activeFloor);
 
-    // 1. Check endpoints first (generous 18px radius for finger touch!)
+    // 1. Check draggable amber DOOR handles first (generous 18px radius!)
+    for (const w of walls) {
+      if (!w.hasDoor) continue;
+      const p1 = w2c(w.x1, w.z1);
+      const p2 = w2c(w.x2, w.z2);
+      const off = w.doorOffset ?? 0.5;
+      const mx = p1.cx + (p2.cx - p1.cx) * off;
+      const my = p1.cy + (p2.cy - p1.cy) * off;
+      if (Math.hypot(pos.x - mx, pos.y - my) < 18) {
+        selectedWallId = w.id;
+        dragTarget = { wallId: w.id, end: 'door' };
+        draw();
+        return;
+      }
+    }
+
+    // 2. Check wall endpoints (generous 18px radius for finger touch!)
     for (const w of walls) {
       const p1 = w2c(w.x1, w.z1);
       const p2 = w2c(w.x2, w.z2);
@@ -5687,7 +5749,16 @@ const WallEditor2D = (() => {
     const w = state.walls.find(x => x.id === dragTarget.wallId);
     if (!w) return;
 
-    if (dragTarget.end === 'p1') {
+    if (dragTarget.end === 'door') {
+      const dx = w.x2 - w.x1;
+      const dz = w.z2 - w.z1;
+      const l2 = dx * dx + dz * dz;
+      if (l2 > 0.25) {
+        let t = ((wp.x - w.x1) * dx + (wp.z - w.z1) * dz) / l2;
+        t = Math.max(0.06, Math.min(0.94, t));
+        w.doorOffset = Math.round(t * 100) / 100;
+      }
+    } else if (dragTarget.end === 'p1') {
       w.x1 = wp.x; w.z1 = wp.z;
     } else if (dragTarget.end === 'p2') {
       w.x2 = wp.x; w.z2 = wp.z;
@@ -6832,6 +6903,20 @@ const WallEditor2D = (() => {
       addNewWall(fl);
       WallEditor2D.setSelectedId(selectedWallId);
     });
+    document.getElementById('btn2DToggleDoor').addEventListener('click', () => {
+      const sid = WallEditor2D.getSelectedId() || selectedWallId;
+      const w = state.walls.find(x => x.id === sid);
+      if (w) {
+        w.hasDoor = !w.hasDoor;
+        if (w.doorOffset == null) w.doorOffset = 0.5;
+        rebuildScene();
+        renderEditInspector();
+        WallEditor2D.draw();
+        showToast(w.hasDoor ? 'Added doorway — drag yellow dot to slide it!' : 'Removed doorway');
+      } else {
+        showToast('Tap a wall first to toggle its doorway!');
+      }
+    });
     document.getElementById('btn2DSplitWall').addEventListener('click', () => {
       const sid = WallEditor2D.getSelectedId() || selectedWallId;
       if (sid) { splitWall(sid); WallEditor2D.draw(); }
@@ -7043,6 +7128,8 @@ const WallEditor2D = (() => {
         const deg = Math.round((Math.atan2(w.z2 - w.z1, w.x2 - w.x1) * 180) / Math.PI);
         const box = document.createElement('div');
         box.className = 'selection-banner';
+        const doorOff = w.doorOffset ?? 0.5;
+        const doorFt = Math.max(0, doorOff * len);
         box.innerHTML = `
           <div class="selection-banner-head">
             <span>Wall: ${w.label}</span>
@@ -7052,7 +7139,17 @@ const WallEditor2D = (() => {
           <div class="row"><label>Angle (°)</label><input type="number" id="wAng" step="5" min="-180" max="180" value="${deg}" style="max-width:95px"></div>
           <div class="row"><label>Height (ft)</label><input type="number" id="wHgt" step="0.25" min="2.5" max="8" value="${w.height.toFixed(2)}" style="max-width:95px"></div>
           <div class="row"><label>Doorway Opening</label><input type="checkbox" id="wDoor" ${w.hasDoor ? 'checked' : ''} style="width:auto"></div>
+          ${w.hasDoor ? `
           <div class="row"><label>Door Width (ft)</label><input type="number" id="wDoorW" step="0.25" min="2" max="8" value="${(w.doorWidth || 2.5).toFixed(2)}" style="max-width:95px"></div>
+          <div class="row">
+            <label>Door Position <span id="wDoorPosVal" class="val-pill">${WallEditor2D.fmtFeetIn(doorFt)}</span></label>
+            <input type="range" id="wDoorPos" min="0.06" max="0.94" step="0.01" value="${doorOff.toFixed(2)}" style="max-width:125px">
+          </div>
+          <div class="btn-grid-2" style="margin-bottom:6px">
+            <button class="btn sm" id="wDoorL">◀ Slide Door 6"</button>
+            <button class="btn sm" id="wDoorR">Slide Door 6" ▶</button>
+          </div>
+          ` : ''}
           <div style="font-size:11px;color:var(--muted);margin:6px 0 4px">Nudge Whole Wall (6" step):</div>
           <div class="btn-grid-2" style="margin-bottom:6px">
             <button class="btn sm" id="wnN">← North</button>
@@ -7078,8 +7175,20 @@ const WallEditor2D = (() => {
         box.querySelector('#wLen').onchange = updateLenAng;
         box.querySelector('#wAng').onchange = updateLenAng;
         box.querySelector('#wHgt').onchange = (e) => { w.height = Math.max(2.5, Math.min(8, parseFloat(e.target.value) || 7)); rebuildScene(); };
-        box.querySelector('#wDoor').onchange = (e) => { w.hasDoor = e.target.checked; rebuildScene(); };
-        box.querySelector('#wDoorW').onchange = (e) => { w.doorWidth = Math.max(2, parseFloat(e.target.value) || 2.5); rebuildScene(); };
+        box.querySelector('#wDoor').onchange = (e) => { w.hasDoor = e.target.checked; rebuildScene(); renderEditInspector(); };
+        if (w.hasDoor) {
+          box.querySelector('#wDoorW').onchange = (e) => { w.doorWidth = Math.max(2, parseFloat(e.target.value) || 2.5); rebuildScene(); };
+          const setDoorOffset = (val) => {
+            const clamped = Math.max(0.06, Math.min(0.94, val));
+            w.doorOffset = clamped;
+            box.querySelector('#wDoorPos').value = clamped.toFixed(2);
+            box.querySelector('#wDoorPosVal').textContent = WallEditor2D.fmtFeetIn(clamped * len);
+            rebuildScene();
+          };
+          box.querySelector('#wDoorPos').oninput = (e) => setDoorOffset(parseFloat(e.target.value));
+          box.querySelector('#wDoorL').onclick = () => setDoorOffset((w.doorOffset ?? 0.5) - (0.5 / Math.max(1, len)));
+          box.querySelector('#wDoorR').onclick = () => setDoorOffset((w.doorOffset ?? 0.5) + (0.5 / Math.max(1, len)));
+        }
 
         const nudge = (dx, dz) => { w.x1 += dx; w.x2 += dx; w.z1 += dz; w.z2 += dz; rebuildScene(); };
         box.querySelector('#wnN').onclick = () => nudge(-0.5, 0);

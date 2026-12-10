@@ -6,14 +6,14 @@
     "mortarColor": "#c5bfb5",
     "brickPaintColor": "#eeeae0",
     "brickPaintOpacity": 0.96,
-    "sidingColor": "#eeeae0",
+    "sidingColor": "#25272a",
     "lapInches": 6,
     "trimColor": "#23262a",
     "roofColor": "#2c3035",
-    "doorColor": "#23262a",
+    "doorColor": "#232323",
     "sideDoorColor": "#23262a",
     "foundationColor": "#a4a29c",
-    "deckColor": "#9c7856",
+    "deckColor": "#919191",
     "railingColor": "#23262a"
   },
   "kitchen": {
@@ -52,8 +52,8 @@
       "id": "base_primary_bath",
       "floor": "basement",
       "roomId": "base_primary_bath",
-      "name": "Basement Primary Bath (7.5' × 8.4')",
-      "planNote": "Sheet A4: 5.5' TUB (NW) — swap to Walk-In Shower! Linen closet (NE), double vanity (South), toilet (SW)",
+      "name": "Basement Primary Bath (7.5' \u00d7 8.4')",
+      "planNote": "Sheet A4: 5.5' TUB (NW) \u2014 swap to Walk-In Shower! Linen closet (NE), double vanity (South), toilet (SW)",
       "fixtureType": "walkin_glass",
       "showerWallTileId": "calacatta_gold_24",
       "showerFloorTileId": "carrara_hex",
@@ -70,7 +70,7 @@
       "id": "base_sw_bath",
       "floor": "basement",
       "roomId": "base_sw_bath",
-      "name": "Basement SW Hall Bath (8.1' × 5.6')",
+      "name": "Basement SW Hall Bath (8.1' \u00d7 5.6')",
       "planNote": "Sheet A4: Half bath w/ Built-In Shelf (NW), Vanity (West), Toilet (SW) & pocket door 10N to Laundry",
       "fixtureType": "half_bath",
       "showerWallTileId": "zellige_sage",
@@ -88,8 +88,8 @@
       "id": "base_nw_bath",
       "floor": "basement",
       "roomId": "base_nw_bath",
-      "name": "Basement NW Bath (8.3' × 5.6')",
-      "planNote": "Sheet A4: 3.2'×2.5' Shower (NE), Vanity under window 2E (East), Toilet (SE), angled West wall",
+      "name": "Basement NW Bath (8.3' \u00d7 5.6')",
+      "planNote": "Sheet A4: 3.2'\u00d72.5' Shower (NE), Vanity under window 2E (East), Toilet (SE), angled West wall",
       "fixtureType": "walkin_glass",
       "showerWallTileId": "zellige_white",
       "showerFloorTileId": "slate_charcoal",
@@ -107,7 +107,7 @@
     "main_kitchen": {
       "id": "main_kitchen",
       "floor": "main",
-      "name": "Main — Kitchen",
+      "name": "Main \u2014 Kitchen",
       "rects": [
         {
           "x1": 0.4,
@@ -124,7 +124,7 @@
     "main_dining": {
       "id": "main_dining",
       "floor": "main",
-      "name": "Main — Dining Room",
+      "name": "Main \u2014 Dining Room",
       "rects": [
         {
           "x1": 8.5,
@@ -141,7 +141,7 @@
     "main_living": {
       "id": "main_living",
       "floor": "main",
-      "name": "Main — Living & Entry",
+      "name": "Main \u2014 Living & Entry",
       "rects": [
         {
           "x1": 18.1,
@@ -158,7 +158,7 @@
     "main_hall": {
       "id": "main_hall",
       "floor": "main",
-      "name": "Main — Hallway",
+      "name": "Main \u2014 Hallway",
       "rects": [
         {
           "x1": 31.5,
@@ -175,7 +175,7 @@
     "main_bath": {
       "id": "main_bath",
       "floor": "main",
-      "name": "Main — Bathroom",
+      "name": "Main \u2014 Bathroom",
       "rects": [
         {
           "x1": 35,
@@ -192,7 +192,7 @@
     "main_bed_se": {
       "id": "main_bed_se",
       "floor": "main",
-      "name": "Main — SE Lake Bedroom",
+      "name": "Main \u2014 SE Lake Bedroom",
       "rects": [
         {
           "x1": 31.5,
@@ -209,7 +209,7 @@
     "main_bed_sw": {
       "id": "main_bed_sw",
       "floor": "main",
-      "name": "Main — SW Front Bedroom",
+      "name": "Main \u2014 SW Front Bedroom",
       "rects": [
         {
           "x1": 31.5,
@@ -226,7 +226,7 @@
     "base_primary_bed": {
       "id": "base_primary_bed",
       "floor": "basement",
-      "name": "Basement — Primary Bedroom (13.4'×14.7')",
+      "name": "Basement \u2014 Primary Bedroom (13.4'\u00d714.7')",
       "rects": [
         {
           "x1": 27.4,
@@ -243,7 +243,7 @@
     "base_primary_bath": {
       "id": "base_primary_bath",
       "floor": "basement",
-      "name": "Basement — Primary Bath (7.5'×8.4')",
+      "name": "Basement \u2014 Primary Bath (7.5'\u00d78.4')",
       "rects": [
         {
           "x1": 27.4,
@@ -260,7 +260,7 @@
     "base_primary_wic": {
       "id": "base_primary_wic",
       "floor": "basement",
-      "name": "Basement — Primary WIC (5.6'×8.4')",
+      "name": "Basement \u2014 Primary WIC (5.6'\u00d78.4')",
       "rects": [
         {
           "x1": 35,
@@ -277,7 +277,7 @@
     "base_sw_bath": {
       "id": "base_sw_bath",
       "floor": "basement",
-      "name": "Basement — SW Hall Bath (8.1'×5.6')",
+      "name": "Basement \u2014 SW Hall Bath (8.1'\u00d75.6')",
       "rects": [
         {
           "x1": 27.4,
@@ -294,7 +294,7 @@
     "base_laundry": {
       "id": "base_laundry",
       "floor": "basement",
-      "name": "Basement — Laundry (5'×5.6')",
+      "name": "Basement \u2014 Laundry (5'\u00d75.6')",
       "rects": [
         {
           "x1": 35.5,
@@ -311,7 +311,7 @@
     "base_hall": {
       "id": "base_hall",
       "floor": "basement",
-      "name": "Basement — Hallway & Walkout",
+      "name": "Basement \u2014 Hallway & Walkout",
       "rects": [
         {
           "x1": 22.6,
@@ -334,7 +334,7 @@
     "base_ne_bed": {
       "id": "base_ne_bed",
       "floor": "basement",
-      "name": "Basement — NE Bedroom (11.1'×10.5')",
+      "name": "Basement \u2014 NE Bedroom (11.1'\u00d710.5')",
       "rects": [
         {
           "x1": 11.5,
@@ -351,16 +351,10 @@
     "base_nw_bath": {
       "id": "base_nw_bath",
       "floor": "basement",
-      "name": "Basement — NW Bath (8.3'×5.6')",
+      "name": "Basement \u2014 NW Bath (8.3'\u00d75.6')",
       "rects": [
         {
           "x1": 3.5,
-          "z1": 0.5,
-          "x2": 6.2,
-          "z2": 4.3
-        },
-        {
-          "x1": 6.2,
           "z1": 0.5,
           "x2": 11.5,
           "z2": 6.2
@@ -374,16 +368,10 @@
     "base_nw_wic": {
       "id": "base_nw_wic",
       "floor": "basement",
-      "name": "Basement — NW WIC (8.3'×9.7')",
+      "name": "Basement \u2014 NW WIC (8.3'\u00d79.7')",
       "rects": [
         {
           "x1": 3.5,
-          "z1": 4.3,
-          "x2": 6.2,
-          "z2": 15.3
-        },
-        {
-          "x1": 6.2,
           "z1": 6.2,
           "x2": 11.5,
           "z2": 15.3
@@ -397,13 +385,13 @@
     "base_utility": {
       "id": "base_utility",
       "floor": "basement",
-      "name": "Basement — Utility Room",
+      "name": "Basement \u2014 Utility Room (Under Stairs)",
       "rects": [
         {
-          "x1": 8.5,
-          "z1": 15.3,
-          "x2": 13.5,
-          "z2": 19.5
+          "x1": 11.5,
+          "z1": 11.0,
+          "x2": 17.5,
+          "z2": 15.8
         }
       ],
       "floorTileId": "concrete_greige",
@@ -414,7 +402,7 @@
     "attic_bonus": {
       "id": "attic_bonus",
       "floor": "attic",
-      "name": "Attic — Bonus Room (6'-6\" Center)",
+      "name": "Attic \u2014 Bonus Room (6'-6\" Center)",
       "rects": [
         {
           "x1": 18.1,
@@ -606,7 +594,7 @@
       "x1": 11.5,
       "z1": 0.5,
       "x2": 11.5,
-      "z2": 6.2,
+      "z2": 6.25,
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
@@ -619,9 +607,9 @@
       "floor": "basement",
       "label": "NW WIC / NE Bed Wall (12N)",
       "x1": 11.5,
-      "z1": 6.2,
+      "z1": 6.25,
       "x2": 11.5,
-      "z2": 15.3,
+      "z2": 11,
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
@@ -630,41 +618,11 @@
       "color": "#f2efe8"
     },
     {
-      "id": "bw_nwbath_w1",
-      "floor": "basement",
-      "label": "NW Bath / WIC Wall (North)",
-      "x1": 3.5,
-      "z1": 4.3,
-      "x2": 6.2,
-      "z2": 4.3,
-      "height": 7,
-      "thick": 0.38,
-      "hasDoor": false,
-      "doorOffset": 0.5,
-      "doorWidth": 2.33,
-      "color": "#f2efe8"
-    },
-    {
-      "id": "bw_nwbath_w2",
-      "floor": "basement",
-      "label": "NW Bath / WIC Angled Wall",
-      "x1": 6.2,
-      "z1": 4.3,
-      "x2": 8,
-      "z2": 6.2,
-      "height": 7,
-      "thick": 0.38,
-      "hasDoor": false,
-      "doorOffset": 0.5,
-      "doorWidth": 2.33,
-      "color": "#f2efe8"
-    },
-    {
       "id": "bw_nwbath_w3",
       "floor": "basement",
       "label": "NW Bath / WIC Wall (South)",
-      "x1": 8,
-      "z1": 6.2,
+      "x1": 3,
+      "z1": 6.25,
       "x2": 11.5,
       "z2": 6.2,
       "height": 7,
@@ -680,7 +638,7 @@
       "label": "NE Bedroom / Hallway Wall (2N)",
       "x1": 22.6,
       "z1": 0.5,
-      "x2": 22.6,
+      "x2": 22.5,
       "z2": 11,
       "height": 7,
       "thick": 0.4,
@@ -695,7 +653,7 @@
       "label": "NE Bedroom West Wall",
       "x1": 11.5,
       "z1": 11,
-      "x2": 22.6,
+      "x2": 22.5,
       "z2": 11,
       "height": 7,
       "thick": 0.4,
@@ -708,10 +666,10 @@
       "id": "bw_util_w",
       "floor": "basement",
       "label": "Utility Room South Wall",
-      "x1": 13.5,
-      "z1": 15.3,
-      "x2": 13.5,
-      "z2": 20,
+      "x1": 11.5,
+      "z1": 11,
+      "x2": 11.5,
+      "z2": 15.5,
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
@@ -770,8 +728,8 @@
       "label": "Primary Bed / Bath Wall (4N)",
       "x1": 27.4,
       "z1": 15.2,
-      "x2": 35,
-      "z2": 15.2,
+      "x2": 35.5,
+      "z2": 15.25,
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
@@ -783,8 +741,8 @@
       "id": "bw_pwic_e",
       "floor": "basement",
       "label": "Primary Bed / WIC Wall (5N)",
-      "x1": 35,
-      "z1": 15.2,
+      "x1": 35.5,
+      "z1": 15.25,
       "x2": 40.8,
       "z2": 15.2,
       "height": 7,
@@ -798,9 +756,9 @@
       "id": "bw_pbath_s",
       "floor": "basement",
       "label": "Primary Bath / WIC Wall (Vanity)",
-      "x1": 35,
+      "x1": 35.5,
       "z1": 15.2,
-      "x2": 35,
+      "x2": 35.5,
       "z2": 23.6,
       "height": 7,
       "thick": 0.4,
@@ -1100,8 +1058,8 @@
       "floor": "basement",
       "type": "water_heater",
       "label": "Water Heater (WH)",
-      "x": 11.2,
-      "z": 17.5,
+      "x": 14.0,
+      "z": 14.2,
       "w": 2,
       "d": 2,
       "h": 5,
