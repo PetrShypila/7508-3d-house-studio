@@ -497,9 +497,11 @@ function createDefaultHouseState() {
         floor: 'basement',
         roomId: 'base_primary_bath',
         name: 'Basement Primary Bath (7.5\' × 8.4\')',
-        planNote: 'Sheet A4: 5.5\' TUB (NW) — swap to Walk-In Shower! Linen closet (NE), double vanity (South), toilet (SW)',
+        planNote: 'Sheet A4: 5.5\' Walk-In Shower (NW) + separate L-wrap Vanity & Toilet Wall Tile (West & South)',
         fixtureType: 'walkin_glass', // Plan shows 5.5' tub, user noted it is actually a shower (1-click toggleable!)
         showerWallTileId: 'calacatta_gold_24',
+        tileVanityWall: true,
+        vanityWallTileId: 'zellige_white',
         showerFloorTileId: 'carrara_hex',
         vanityColor: '#7a5c44',
         glassFrameColor: '#202429',

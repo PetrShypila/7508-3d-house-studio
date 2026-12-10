@@ -369,7 +369,7 @@
     living:     { pos: [26, 21, 29], tgt: [22, 10.5, 11], mode: 'main' },
     main_bath:  { pos: [37.5, 23.0, 12.2], tgt: [38.2, 10.2, 19.8], mode: 'main' },
     base_all:   { pos: [22, 34, 38], tgt: [22, 2.5, 15], mode: 'basement' },
-    base_pbath: { pos: [25, 13, 27], tgt: [31.5, 2.5, 19.5], mode: 'basement' }
+    base_pbath: { pos: [24.5, 14.5, 11.2], tgt: [31.5, 2.4, 19.6], mode: 'basement' }
   };
 
   function applyViewMode(mode, moveCamera = true) {
@@ -863,6 +863,10 @@
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       return b ? (b.showerUpperWallTileId || b.showerWallTileId) : room.wallTileId;
     }
+    if (applySurface === 'vanity_wall') {
+      const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
+      return b ? (b.vanityWallTileId || 'zellige_white') : room.wallTileId;
+    }
     if (applySurface === 'shower_floor') {
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       return b ? b.showerFloorTileId : room.floorTileId;
@@ -892,6 +896,14 @@
         b.splitWallTile = true;
         if (!b.splitWallHeight) b.splitWallHeight = 3.65;
         b.showerUpperWallTileId = tileId;
+      } else {
+        room.wallTileId = tileId; room.tileWalls = true;
+      }
+    } else if (applySurface === 'vanity_wall') {
+      const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
+      if (b) {
+        b.tileVanityWall = true;
+        b.vanityWallTileId = tileId;
       } else {
         room.wallTileId = tileId; room.tileWalls = true;
       }
@@ -1037,10 +1049,13 @@
       const tileOpts = (selId) => tiles.map(t => `<option value="${t.id}" ${t.id === selId ? 'selected' : ''}>${t.name}</option>`).join('');
 
       const hasExtVanity = bath.id === 'main_bath' || bath.id === 'base_nw_bath';
+      const hasSeparateVanityWall = bath.id === 'base_primary_bath';
       const isSplit = bath.splitWallTile ?? hasExtVanity;
       const splitH = Number(bath.splitWallHeight) || (bath.id === 'base_nw_bath' ? 3.45 : 3.65);
       const splitIn = Math.round(splitH * 12);
       const extVanity = bath.extendVanityWallTile ?? hasExtVanity;
+      const tileVanityWall = bath.tileVanityWall ?? hasSeparateVanityWall;
+      const vanityWallTileId = bath.vanityWallTileId || 'zellige_white';
       const upperTileId = bath.showerUpperWallTileId || (bath.id === 'base_nw_bath' ? 'zellige_white' : 'subway_white');
 
       sec.innerHTML = `
@@ -1065,6 +1080,18 @@
           <label>Extend Tile Across Vanity Wall</label>
           <input type="checkbox" class="bath-ext-vanity" ${extVanity ? 'checked' : ''} style="width:auto">
         </div>
+        ` : ''}
+        ${hasSeparateVanityWall ? `
+        <div class="row">
+          <label>Tile Vanity &amp; Toilet Walls (L-Wrap)</label>
+          <input type="checkbox" class="bath-vanity-wall-toggle" ${tileVanityWall ? 'checked' : ''} style="width:auto">
+        </div>
+        ${tileVanityWall ? `
+        <div class="row">
+          <label>Vanity &amp; Toilet Wall Tile</label>
+          <select class="bath-vanity-wall-tile" style="max-width:190px">${tileOpts(vanityWallTileId)}</select>
+        </div>
+        ` : ''}
         ` : ''}
         <div class="row">
           <label>Split Wall (2 Tile Styles)</label>
@@ -1100,6 +1127,10 @@
           flyTo(CAMERA_PRESETS.main_bath.pos, CAMERA_PRESETS.main_bath.tgt);
           return;
         }
+        if (bath.id === 'base_primary_bath') {
+          flyTo(CAMERA_PRESETS.base_pbath.pos, CAMERA_PRESETS.base_pbath.tgt);
+          return;
+        }
         if (bath.id === 'base_nw_bath') {
           flyTo([14.5, 13.5, 12.5], [7.2, 2.5, 2.8]);
           return;
@@ -1118,6 +1149,22 @@
       if (extChk) {
         extChk.onchange = (e) => {
           bath.extendVanityWallTile = e.target.checked;
+          rebuildScene();
+        };
+      }
+      const vanWallChk = sec.querySelector('.bath-vanity-wall-toggle');
+      if (vanWallChk) {
+        vanWallChk.onchange = (e) => {
+          bath.tileVanityWall = e.target.checked;
+          if (bath.tileVanityWall && !bath.vanityWallTileId) bath.vanityWallTileId = 'zellige_white';
+          rebuildScene();
+          renderBathroomsUI();
+        };
+      }
+      const vanWallSel = sec.querySelector('.bath-vanity-wall-tile');
+      if (vanWallSel) {
+        vanWallSel.onchange = (e) => {
+          bath.vanityWallTileId = e.target.value;
           rebuildScene();
         };
       }

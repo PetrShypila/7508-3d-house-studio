@@ -551,10 +551,9 @@ const HouseBuilder = (() => {
     eastStem.position.set(3.65, 0, 0);
     group.add(eastStem);
 
-    // Upper East Basement Wall — HORIZONTAL LAP SIDING (y = 2.2..7.67, h = 5.47')
-    // Windows from Sheet A2/A4: 2E (NW Bath 2'-10"x1'-10"), 3E (NE Bed egress 5'-6"x3'-6"), Door 1N (2'-8"x6'-6"), 4E (Primary Bed egress 6'-2"x3'-6")
+    // Upper East Basement Wall — HORIZONTAL LAP SIDING (y = 2.2..7.67, h = 5.48')
+    // Windows from Sheet A2/A4: 3E (NE Bed egress 5'-6"x3'-6"), Door 1N (2'-8"x6'-6"), 4E (Primary Bed egress 6'-2"x3'-6") (2E in NE Bath removed per remodel!)
     const eastOps = [
-      { x: 1.75, y: 2.5, w: 2.85, h: 1.85, kind: 'win', px: 2 },
       { x: 10.55, y: 0.35, w: 5.5, h: 3.5, kind: 'win', px: 2 },
       { x: 19.95, y: 0.0, w: 2.75, h: 4.35, kind: 'door' },
       { x: 27.25, y: 0.35, w: 6.17, h: 3.5, kind: 'win', px: 2 }
@@ -1726,15 +1725,38 @@ const HouseBuilder = (() => {
     }
 
     // === 2. BASEMENT PRIMARY BATH 7.5' x 8.4' (Sheet A4 Exact!) ===
-    // NW corner (x=27.6..30.6, z=17.9..23.4): 5.5' Tub / Walk-In Shower (open +X South!)
-    // NE corner (x=27.6..29.7, z=15.4..17.8): Linen Closet 6N!
-    // South wall (shared with WIC, x=33.1..34.8, z=15.7..21.2): 5.5' DOUBLE-SINK VANITY!
-    // SW corner (x=33.7, z=22.4): Toilet facing -X North!
+    // ORANGE ZONE (Shower 3-wall surround): East linen-closet side + North back wall + West wall inside shower glass
+    // RED ZONE (Separate Vanity & Toilet L-wrap accent tile): West wall outside shower glass (toilet) + full South wall (double vanity & mirror)
     if (bath.id === 'base_primary_bath') {
-      addWetZone(29.1, 20.65, 2.9, 5.5, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
+      const pOverrides = {
+        negZ: { pw: 2.88, px: 29.08, pz: 17.82 },
+        negX: { pw: 5.54, px: 27.64, pz: 20.59 },
+        posZ: { pw: 2.88, px: 29.08, pz: 23.36 }
+      };
+      addWetZone(29.1, 20.65, 2.9, 5.5, '+x', ft === 'half_bath' ? 'walkin_glass' : ft, null, pOverrides);
+
+      // Separate L-Wrap Accent Tile on West wall (outside shower glass) + full South Vanity wall!
+      const useVanityWall = bath.tileVanityWall ?? true;
+      if (useVanityWall) {
+        const vanTile = getTileById(state, bath.vanityWallTileId || 'zellige_white');
+        const wallH = ceilH - 0.15;
+        const addAccentPlane = (pw, px, pz, rotY) => {
+          const mat = TextureEngine.createTileMaterial(vanTile, pw, wallH, onAsyncTexture);
+          mat.side = THREE.DoubleSide;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, wallH), mat);
+          m.position.set(px, wallH / 2, pz);
+          m.rotation.y = rotY;
+          bg.add(m);
+        };
+        // West wall from shower glass line (x=30.52) to SW corner (x=35.26), facing East (-Z)
+        addAccentPlane(4.74, 32.89, 23.36, Math.PI);
+        // Full South wall behind double vanity & toilet (z=15.44..23.36), facing North (-X)
+        addAccentPlane(7.92, 35.26, 19.40, -Math.PI / 2);
+      }
+
       addClosetBox(28.65, 16.6, 2.0, 2.35);
-      addVanity(33.95, 18.45, 1.8, 5.5, 2, '+x');
-      addToilet(33.7, 22.4, '-x');
+      addVanity(34.26, 18.45, 1.8, 5.5, 2, '+x');
+      addToilet(33.7, 22.35, '-x');
       return;
     }
 
@@ -1759,13 +1781,13 @@ const HouseBuilder = (() => {
     // East wall under window 2E (x=3.69..11.29, z=0.68): Extended tile wraps behind shower, vanity & toilet to South wall!
     // SE corner (x=10.3, z=1.65): Toilet against East wall facing +Z West!
     if (bath.id === 'base_nw_bath') {
-      // Window 2E on East wall spans world x=5.40..8.25, y=4.70..6.55 -> local u=1.71..4.56 along x=3.69..11.29 (pw=7.60')
+      // Solid East wall (no window 2E!) with continuous extended split-wall tile behind shower, vanity & toilet!
       const nwOverrides = {
         negX: { pw: 5.34, px: 3.69, pz: 3.35 },
         posZ: { pw: 2.81, px: 5.10, pz: 5.99 },
         negZ: extendVanityWall
-          ? { pw: 7.60, px: 7.49, pz: 0.68, holes: [{ x: 1.71, y: 4.70, w: 2.85, h: 1.85 }] }
-          : { pw: 2.81, px: 5.10, pz: 0.68, holes: [{ x: 1.71, y: 4.70, w: 1.10, h: 1.85 }] }
+          ? { pw: 7.60, px: 7.49, pz: 0.68 }
+          : { pw: 2.81, px: 5.10, pz: 0.68 }
       };
       addWetZone(5.1, 3.35, 2.8, 5.3, '+x', ft === 'half_bath' ? 'walkin_glass' : ft, null, nwOverrides);
       addVanity(8.05, 1.58, 2.5, 1.7, 1, '-z');

@@ -849,6 +849,7 @@ select { cursor: pointer; }
               <option value="both">Apply to: Floor + Walls</option>
               <option value="shower_wall">Apply to: Shower / Tub Lower (or Full) Wall</option>
               <option value="shower_upper_wall">Apply to: Shower / Tub Upper Wall (Above Split)</option>
+              <option value="vanity_wall">Apply to: Vanity &amp; Toilet Accent Wall (L-Wrap)</option>
               <option value="shower_floor">Apply to: Shower Pan Floor</option>
               <option value="backsplash">Apply to: Kitchen Backsplash</option>
             </select>
@@ -3441,9 +3442,11 @@ function createDefaultHouseState() {
         floor: 'basement',
         roomId: 'base_primary_bath',
         name: 'Basement Primary Bath (7.5\' × 8.4\')',
-        planNote: 'Sheet A4: 5.5\' TUB (NW) — swap to Walk-In Shower! Linen closet (NE), double vanity (South), toilet (SW)',
+        planNote: 'Sheet A4: 5.5\' Walk-In Shower (NW) + separate L-wrap Vanity & Toilet Wall Tile (West & South)',
         fixtureType: 'walkin_glass', // Plan shows 5.5' tub, user noted it is actually a shower (1-click toggleable!)
         showerWallTileId: 'calacatta_gold_24',
+        tileVanityWall: true,
+        vanityWallTileId: 'zellige_white',
         showerFloorTileId: 'carrara_hex',
         vanityColor: '#7a5c44',
         glassFrameColor: '#202429',
@@ -4207,10 +4210,9 @@ const HouseBuilder = (() => {
     eastStem.position.set(3.65, 0, 0);
     group.add(eastStem);
 
-    // Upper East Basement Wall — HORIZONTAL LAP SIDING (y = 2.2..7.67, h = 5.47')
-    // Windows from Sheet A2/A4: 2E (NW Bath 2'-10"x1'-10"), 3E (NE Bed egress 5'-6"x3'-6"), Door 1N (2'-8"x6'-6"), 4E (Primary Bed egress 6'-2"x3'-6")
+    // Upper East Basement Wall — HORIZONTAL LAP SIDING (y = 2.2..7.67, h = 5.48')
+    // Windows from Sheet A2/A4: 3E (NE Bed egress 5'-6"x3'-6"), Door 1N (2'-8"x6'-6"), 4E (Primary Bed egress 6'-2"x3'-6") (2E in NE Bath removed per remodel!)
     const eastOps = [
-      { x: 1.75, y: 2.5, w: 2.85, h: 1.85, kind: 'win', px: 2 },
       { x: 10.55, y: 0.35, w: 5.5, h: 3.5, kind: 'win', px: 2 },
       { x: 19.95, y: 0.0, w: 2.75, h: 4.35, kind: 'door' },
       { x: 27.25, y: 0.35, w: 6.17, h: 3.5, kind: 'win', px: 2 }
@@ -5382,15 +5384,38 @@ const HouseBuilder = (() => {
     }
 
     // === 2. BASEMENT PRIMARY BATH 7.5' x 8.4' (Sheet A4 Exact!) ===
-    // NW corner (x=27.6..30.6, z=17.9..23.4): 5.5' Tub / Walk-In Shower (open +X South!)
-    // NE corner (x=27.6..29.7, z=15.4..17.8): Linen Closet 6N!
-    // South wall (shared with WIC, x=33.1..34.8, z=15.7..21.2): 5.5' DOUBLE-SINK VANITY!
-    // SW corner (x=33.7, z=22.4): Toilet facing -X North!
+    // ORANGE ZONE (Shower 3-wall surround): East linen-closet side + North back wall + West wall inside shower glass
+    // RED ZONE (Separate Vanity & Toilet L-wrap accent tile): West wall outside shower glass (toilet) + full South wall (double vanity & mirror)
     if (bath.id === 'base_primary_bath') {
-      addWetZone(29.1, 20.65, 2.9, 5.5, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
+      const pOverrides = {
+        negZ: { pw: 2.88, px: 29.08, pz: 17.82 },
+        negX: { pw: 5.54, px: 27.64, pz: 20.59 },
+        posZ: { pw: 2.88, px: 29.08, pz: 23.36 }
+      };
+      addWetZone(29.1, 20.65, 2.9, 5.5, '+x', ft === 'half_bath' ? 'walkin_glass' : ft, null, pOverrides);
+
+      // Separate L-Wrap Accent Tile on West wall (outside shower glass) + full South Vanity wall!
+      const useVanityWall = bath.tileVanityWall ?? true;
+      if (useVanityWall) {
+        const vanTile = getTileById(state, bath.vanityWallTileId || 'zellige_white');
+        const wallH = ceilH - 0.15;
+        const addAccentPlane = (pw, px, pz, rotY) => {
+          const mat = TextureEngine.createTileMaterial(vanTile, pw, wallH, onAsyncTexture);
+          mat.side = THREE.DoubleSide;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, wallH), mat);
+          m.position.set(px, wallH / 2, pz);
+          m.rotation.y = rotY;
+          bg.add(m);
+        };
+        // West wall from shower glass line (x=30.52) to SW corner (x=35.26), facing East (-Z)
+        addAccentPlane(4.74, 32.89, 23.36, Math.PI);
+        // Full South wall behind double vanity & toilet (z=15.44..23.36), facing North (-X)
+        addAccentPlane(7.92, 35.26, 19.40, -Math.PI / 2);
+      }
+
       addClosetBox(28.65, 16.6, 2.0, 2.35);
-      addVanity(33.95, 18.45, 1.8, 5.5, 2, '+x');
-      addToilet(33.7, 22.4, '-x');
+      addVanity(34.26, 18.45, 1.8, 5.5, 2, '+x');
+      addToilet(33.7, 22.35, '-x');
       return;
     }
 
@@ -5415,13 +5440,13 @@ const HouseBuilder = (() => {
     // East wall under window 2E (x=3.69..11.29, z=0.68): Extended tile wraps behind shower, vanity & toilet to South wall!
     // SE corner (x=10.3, z=1.65): Toilet against East wall facing +Z West!
     if (bath.id === 'base_nw_bath') {
-      // Window 2E on East wall spans world x=5.40..8.25, y=4.70..6.55 -> local u=1.71..4.56 along x=3.69..11.29 (pw=7.60')
+      // Solid East wall (no window 2E!) with continuous extended split-wall tile behind shower, vanity & toilet!
       const nwOverrides = {
         negX: { pw: 5.34, px: 3.69, pz: 3.35 },
         posZ: { pw: 2.81, px: 5.10, pz: 5.99 },
         negZ: extendVanityWall
-          ? { pw: 7.60, px: 7.49, pz: 0.68, holes: [{ x: 1.71, y: 4.70, w: 2.85, h: 1.85 }] }
-          : { pw: 2.81, px: 5.10, pz: 0.68, holes: [{ x: 1.71, y: 4.70, w: 1.10, h: 1.85 }] }
+          ? { pw: 7.60, px: 7.49, pz: 0.68 }
+          : { pw: 2.81, px: 5.10, pz: 0.68 }
       };
       addWetZone(5.1, 3.35, 2.8, 5.3, '+x', ft === 'half_bath' ? 'walkin_glass' : ft, null, nwOverrides);
       addVanity(8.05, 1.58, 2.5, 1.7, 1, '-z');
@@ -6402,7 +6427,7 @@ const WallEditor2D = (() => {
     living:     { pos: [26, 21, 29], tgt: [22, 10.5, 11], mode: 'main' },
     main_bath:  { pos: [37.5, 23.0, 12.2], tgt: [38.2, 10.2, 19.8], mode: 'main' },
     base_all:   { pos: [22, 34, 38], tgt: [22, 2.5, 15], mode: 'basement' },
-    base_pbath: { pos: [25, 13, 27], tgt: [31.5, 2.5, 19.5], mode: 'basement' }
+    base_pbath: { pos: [24.5, 14.5, 11.2], tgt: [31.5, 2.4, 19.6], mode: 'basement' }
   };
 
   function applyViewMode(mode, moveCamera = true) {
@@ -6896,6 +6921,10 @@ const WallEditor2D = (() => {
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       return b ? (b.showerUpperWallTileId || b.showerWallTileId) : room.wallTileId;
     }
+    if (applySurface === 'vanity_wall') {
+      const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
+      return b ? (b.vanityWallTileId || 'zellige_white') : room.wallTileId;
+    }
     if (applySurface === 'shower_floor') {
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       return b ? b.showerFloorTileId : room.floorTileId;
@@ -6925,6 +6954,14 @@ const WallEditor2D = (() => {
         b.splitWallTile = true;
         if (!b.splitWallHeight) b.splitWallHeight = 3.65;
         b.showerUpperWallTileId = tileId;
+      } else {
+        room.wallTileId = tileId; room.tileWalls = true;
+      }
+    } else if (applySurface === 'vanity_wall') {
+      const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
+      if (b) {
+        b.tileVanityWall = true;
+        b.vanityWallTileId = tileId;
       } else {
         room.wallTileId = tileId; room.tileWalls = true;
       }
@@ -7070,10 +7107,13 @@ const WallEditor2D = (() => {
       const tileOpts = (selId) => tiles.map(t => `<option value="${t.id}" ${t.id === selId ? 'selected' : ''}>${t.name}</option>`).join('');
 
       const hasExtVanity = bath.id === 'main_bath' || bath.id === 'base_nw_bath';
+      const hasSeparateVanityWall = bath.id === 'base_primary_bath';
       const isSplit = bath.splitWallTile ?? hasExtVanity;
       const splitH = Number(bath.splitWallHeight) || (bath.id === 'base_nw_bath' ? 3.45 : 3.65);
       const splitIn = Math.round(splitH * 12);
       const extVanity = bath.extendVanityWallTile ?? hasExtVanity;
+      const tileVanityWall = bath.tileVanityWall ?? hasSeparateVanityWall;
+      const vanityWallTileId = bath.vanityWallTileId || 'zellige_white';
       const upperTileId = bath.showerUpperWallTileId || (bath.id === 'base_nw_bath' ? 'zellige_white' : 'subway_white');
 
       sec.innerHTML = `
@@ -7098,6 +7138,18 @@ const WallEditor2D = (() => {
           <label>Extend Tile Across Vanity Wall</label>
           <input type="checkbox" class="bath-ext-vanity" ${extVanity ? 'checked' : ''} style="width:auto">
         </div>
+        ` : ''}
+        ${hasSeparateVanityWall ? `
+        <div class="row">
+          <label>Tile Vanity &amp; Toilet Walls (L-Wrap)</label>
+          <input type="checkbox" class="bath-vanity-wall-toggle" ${tileVanityWall ? 'checked' : ''} style="width:auto">
+        </div>
+        ${tileVanityWall ? `
+        <div class="row">
+          <label>Vanity &amp; Toilet Wall Tile</label>
+          <select class="bath-vanity-wall-tile" style="max-width:190px">${tileOpts(vanityWallTileId)}</select>
+        </div>
+        ` : ''}
         ` : ''}
         <div class="row">
           <label>Split Wall (2 Tile Styles)</label>
@@ -7133,6 +7185,10 @@ const WallEditor2D = (() => {
           flyTo(CAMERA_PRESETS.main_bath.pos, CAMERA_PRESETS.main_bath.tgt);
           return;
         }
+        if (bath.id === 'base_primary_bath') {
+          flyTo(CAMERA_PRESETS.base_pbath.pos, CAMERA_PRESETS.base_pbath.tgt);
+          return;
+        }
         if (bath.id === 'base_nw_bath') {
           flyTo([14.5, 13.5, 12.5], [7.2, 2.5, 2.8]);
           return;
@@ -7151,6 +7207,22 @@ const WallEditor2D = (() => {
       if (extChk) {
         extChk.onchange = (e) => {
           bath.extendVanityWallTile = e.target.checked;
+          rebuildScene();
+        };
+      }
+      const vanWallChk = sec.querySelector('.bath-vanity-wall-toggle');
+      if (vanWallChk) {
+        vanWallChk.onchange = (e) => {
+          bath.tileVanityWall = e.target.checked;
+          if (bath.tileVanityWall && !bath.vanityWallTileId) bath.vanityWallTileId = 'zellige_white';
+          rebuildScene();
+          renderBathroomsUI();
+        };
+      }
+      const vanWallSel = sec.querySelector('.bath-vanity-wall-tile');
+      if (vanWallSel) {
+        vanWallSel.onchange = (e) => {
+          bath.vanityWallTileId = e.target.value;
           rebuildScene();
         };
       }
