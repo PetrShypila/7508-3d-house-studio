@@ -878,11 +878,13 @@ select { cursor: pointer; }
             <label>Tile Size (inches)</label>
             <select id="tileSizePreset" style="max-width:155px">
               <option value="24x48">24" × 48" Large Slab</option>
+              <option value="36x12">36" × 12" Large Tile</option>
               <option value="24x24">24" × 24" Square</option>
-              <option value="24x12">12" × 24" Rectangle</option>
-              <option value="48x7">7" × 48" Wood Plank</option>
-              <option value="36x6">6" × 36" Wood Plank</option>
-              <option value="12x3">3" × 12" Subway</option>
+              <option value="24x12">24" × 12" Rectangle</option>
+              <option value="48x7">48" × 7" Wood Plank</option>
+              <option value="36x6">36" × 6" Wood Plank</option>
+              <option value="12x3">12" × 3" Subway (Horiz)</option>
+              <option value="3x12">3" × 12" Subway (Vert)</option>
               <option value="8x8">8" × 8" Square</option>
               <option value="5x5">5" × 5" Zellige</option>
               <option value="4x4">4" × 4" Mosaic / Hex</option>
@@ -2689,12 +2691,15 @@ const TextureEngine = (() => {
       }
     } else {
       // Grid, Running Bond (50%), Offset 1/3, Vertical Stack, or Diagonal
+      // Respect explicit W x H orientation (e.g., 3x12 vertical vs 12x3 horizontal, 36x12 wide slab);
+      // pattern === 'vertical' always forces tall orientation.
       const isVert = pattern === 'vertical';
-      const tw = isVert ? Math.min(wIn, hIn) : Math.max(wIn, hIn);
-      const th = isVert ? Math.max(wIn, hIn) : Math.min(wIn, hIn);
-      // Choose clean integer counts so texture tiles seamlessly!
-      const cols = Math.max(2, Math.min(8, Math.round(48 / tw)));
-      const rows = Math.max(2, Math.min(12, Math.round(48 / th)));
+      const tw = isVert ? Math.min(wIn, hIn) : wIn;
+      const th = isVert ? Math.max(wIn, hIn) : hIn;
+      // Choose clean integer counts so both small (3x12) and large (36x12) tiles scale accurately!
+      const targetSpanIn = Math.max(36, Math.min(72, Math.max(tw, th) * 2));
+      const cols = Math.max(2, Math.min(12, Math.round(targetSpanIn / tw)));
+      const rows = Math.max(2, Math.min(12, Math.round(targetSpanIn / th)));
       spanWIn = cols * tw;
       spanHIn = rows * th;
 

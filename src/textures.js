@@ -593,12 +593,15 @@ const TextureEngine = (() => {
       }
     } else {
       // Grid, Running Bond (50%), Offset 1/3, Vertical Stack, or Diagonal
+      // Respect explicit W x H orientation (e.g., 3x12 vertical vs 12x3 horizontal, 36x12 wide slab);
+      // pattern === 'vertical' always forces tall orientation.
       const isVert = pattern === 'vertical';
-      const tw = isVert ? Math.min(wIn, hIn) : Math.max(wIn, hIn);
-      const th = isVert ? Math.max(wIn, hIn) : Math.min(wIn, hIn);
-      // Choose clean integer counts so texture tiles seamlessly!
-      const cols = Math.max(2, Math.min(8, Math.round(48 / tw)));
-      const rows = Math.max(2, Math.min(12, Math.round(48 / th)));
+      const tw = isVert ? Math.min(wIn, hIn) : wIn;
+      const th = isVert ? Math.max(wIn, hIn) : hIn;
+      // Choose clean integer counts so both small (3x12) and large (36x12) tiles scale accurately!
+      const targetSpanIn = Math.max(36, Math.min(72, Math.max(tw, th) * 2));
+      const cols = Math.max(2, Math.min(12, Math.round(targetSpanIn / tw)));
+      const rows = Math.max(2, Math.min(12, Math.round(targetSpanIn / th)));
       spanWIn = cols * tw;
       spanHIn = rows * th;
 
