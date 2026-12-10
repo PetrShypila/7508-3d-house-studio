@@ -1036,11 +1036,12 @@
       sec.className = 'section';
       const tileOpts = (selId) => tiles.map(t => `<option value="${t.id}" ${t.id === selId ? 'selected' : ''}>${t.name}</option>`).join('');
 
-      const isSplit = bath.splitWallTile ?? (bath.id === 'main_bath');
-      const splitH = Number(bath.splitWallHeight) || 3.65;
+      const hasExtVanity = bath.id === 'main_bath' || bath.id === 'base_nw_bath';
+      const isSplit = bath.splitWallTile ?? hasExtVanity;
+      const splitH = Number(bath.splitWallHeight) || (bath.id === 'base_nw_bath' ? 3.45 : 3.65);
       const splitIn = Math.round(splitH * 12);
-      const extVanity = bath.extendVanityWallTile ?? (bath.id === 'main_bath');
-      const upperTileId = bath.showerUpperWallTileId || 'subway_white';
+      const extVanity = bath.extendVanityWallTile ?? hasExtVanity;
+      const upperTileId = bath.showerUpperWallTileId || (bath.id === 'base_nw_bath' ? 'zellige_white' : 'subway_white');
 
       sec.innerHTML = `
         <div class="section-title">
@@ -1059,7 +1060,7 @@
             <option value="freestanding_tub" ${bath.fixtureType === 'freestanding_tub' ? 'selected' : ''}>Freestanding Soaking Tub</option>
           </select>
         </div>
-        ${bath.id === 'main_bath' ? `
+        ${hasExtVanity ? `
         <div class="row">
           <label>Extend Tile Across Vanity Wall</label>
           <input type="checkbox" class="bath-ext-vanity" ${extVanity ? 'checked' : ''} style="width:auto">
@@ -1097,6 +1098,10 @@
         applyViewMode(bath.floor, false);
         if (bath.id === 'main_bath') {
           flyTo(CAMERA_PRESETS.main_bath.pos, CAMERA_PRESETS.main_bath.tgt);
+          return;
+        }
+        if (bath.id === 'base_nw_bath') {
+          flyTo([14.5, 13.5, 12.5], [7.2, 2.5, 2.8]);
           return;
         }
         const cx = (bath.bounds.x1 + bath.bounds.x2) / 2;

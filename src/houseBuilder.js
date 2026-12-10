@@ -1451,9 +1451,10 @@ const HouseBuilder = (() => {
     const shWallTile = getTileById(state, bath.showerWallTileId);
     const shUpperWallTile = getTileById(state, bath.showerUpperWallTileId || 'subway_white');
     const shFloorTile = getTileById(state, bath.showerFloorTileId);
-    const useSplitWall = bath.splitWallTile ?? (bath.id === 'main_bath');
-    const splitWallH = Math.max(1.5, Math.min(ceilH - 1.0, Number(bath.splitWallHeight) || 3.65));
-    const extendVanityWall = bath.extendVanityWallTile ?? (bath.id === 'main_bath');
+    const defaultSplitBath = bath.id === 'main_bath' || bath.id === 'base_nw_bath';
+    const useSplitWall = bath.splitWallTile ?? defaultSplitBath;
+    const splitWallH = Math.max(1.5, Math.min(ceilH - 1.0, Number(bath.splitWallHeight) || (bath.id === 'base_nw_bath' ? 3.45 : 3.65)));
+    const extendVanityWall = bath.extendVanityWallTile ?? defaultSplitBath;
     const pencilTrimMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.3 });
 
     // Helper: Properly oriented porcelain toilet (facingDir: '+x'|'-x'|'+z'|'-z' is the direction the bowl faces!)
@@ -1753,14 +1754,22 @@ const HouseBuilder = (() => {
       return;
     }
 
-    // === 4. BASEMENT NW BATH 8.3' x 5.6' (Straightened Rectangular Room — Full-Width Shower!) ===
-    // Full North end (x=3.7..6.5, z=0.7..6.0): 2.8' x 5.3' Full-Width Walk-In Shower (fills entire space edge-to-edge, open +X South!)
-    // East wall under window 2E (x=6.8..9.3, z=0.7..2.4): Single Vanity facing +Z West!
-    // SE corner (x=10.3, z=1.6): Toilet against East wall facing +Z West!
+    // === 4. BASEMENT NE/NW BATH 8.3' x 5.6' (Straightened Rectangular Room — Full-Width Shower + Extended Split East Vanity Wall!) ===
+    // Full North end (x=3.7..6.5, z=0.7..6.0): 2.8' x 5.3' Full-Width Walk-In Shower (open +X South!)
+    // East wall under window 2E (x=3.69..11.29, z=0.68): Extended tile wraps behind shower, vanity & toilet to South wall!
+    // SE corner (x=10.3, z=1.65): Toilet against East wall facing +Z West!
     if (bath.id === 'base_nw_bath') {
-      addWetZone(5.1, 3.35, 2.8, 5.3, '+x', ft === 'half_bath' ? 'walkin_glass' : ft);
-      addVanity(8.05, 1.55, 2.5, 1.7, 1, '-z');
-      addToilet(10.3, 1.65, '+z');
+      // Window 2E on East wall spans world x=5.40..8.25, y=4.70..6.55 -> local u=1.71..4.56 along x=3.69..11.29 (pw=7.60')
+      const nwOverrides = {
+        negX: { pw: 5.34, px: 3.69, pz: 3.35 },
+        posZ: { pw: 2.81, px: 5.10, pz: 5.99 },
+        negZ: extendVanityWall
+          ? { pw: 7.60, px: 7.49, pz: 0.68, holes: [{ x: 1.71, y: 4.70, w: 2.85, h: 1.85 }] }
+          : { pw: 2.81, px: 5.10, pz: 0.68, holes: [{ x: 1.71, y: 4.70, w: 1.10, h: 1.85 }] }
+      };
+      addWetZone(5.1, 3.35, 2.8, 5.3, '+x', ft === 'half_bath' ? 'walkin_glass' : ft, null, nwOverrides);
+      addVanity(8.05, 1.58, 2.5, 1.7, 1, '-z');
+      addToilet(10.3, 1.68, '+z');
       return;
     }
   }
