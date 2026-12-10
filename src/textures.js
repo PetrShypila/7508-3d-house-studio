@@ -4,6 +4,44 @@
 
 const TextureEngine = (() => {
   const cache = new Map();
+  const imageCache = new Map(); // imageDataUrl -> HTMLImageElement (kept out of state JSON!)
+
+  function isDrawableImage(img) {
+    if (!img) return false;
+    if (typeof HTMLImageElement !== 'undefined' && img instanceof HTMLImageElement) {
+      return img.complete && img.naturalWidth > 0;
+    }
+    if (typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement) {
+      return img.width > 0 && img.height > 0;
+    }
+    return false;
+  }
+
+  function getCachedTileImage(tileSpec) {
+    if (!tileSpec || !tileSpec.imageDataUrl) return null;
+    const cached = imageCache.get(tileSpec.imageDataUrl);
+    return isDrawableImage(cached) ? cached : null;
+  }
+
+  function loadTileImageAsync(tileSpec, onLoaded) {
+    if (!tileSpec || !tileSpec.imageDataUrl) return;
+    const url = tileSpec.imageDataUrl;
+    const existing = imageCache.get(url);
+    if (isDrawableImage(existing)) {
+      if (onLoaded) onLoaded(existing);
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (img.naturalWidth > 0) {
+        imageCache.set(url, img);
+        if (onLoaded) onLoaded(img);
+      }
+    };
+    img.onerror = () => {};
+    img.src = url;
+  }
 
   function seededRand(seed) {
     let s = seed % 2147483647;
@@ -370,13 +408,18 @@ const TextureEngine = (() => {
       ctx.rect(x, y, w, h);
       ctx.clip();
 
-      if (loadedImg) {
+      if (isDrawableImage(loadedImg)) {
         // Slight per-tile flip/crop variation so tiled swatch feels authentic
         ctx.save();
         ctx.translate(x + w / 2, y + h / 2);
         if (tileIdx % 2 === 1) ctx.scale(-1, 1);
         if (tileIdx % 4 === 2) ctx.scale(1, -1);
-        ctx.drawImage(loadedImg, -w / 2, -h / 2, w, h);
+        try {
+          ctx.drawImage(loadedImg, -w / 2, -h / 2, w, h);
+        } catch (_) {
+          ctx.fillStyle = tileSpec.baseColor || '#ece9e2';
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+        }
         ctx.restore();
       } else {
         const style = tileSpec.style || 'marble';
@@ -602,7 +645,8 @@ const TextureEngine = (() => {
       return { map, bump };
     };
 
-    const rendered = renderTileCanvas(tileSpec, 512, tileSpec._img || null);
+    const cachedImg = getCachedTileImage(tileSpec);
+    const rendered = renderTileCanvas(tileSpec, 512, cachedImg);
     const { map, bump } = buildMatFromCanvas(rendered);
 
     const mat = new THREE.MeshStandardMaterial({
@@ -614,26 +658,29 @@ const TextureEngine = (() => {
     });
 
     // If tile has an imageDataUrl or remote URL not yet loaded into Image, load asynchronously
-    if (tileSpec.imageDataUrl && !tileSpec._img) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        tileSpec._img = img;
+    if (tileSpec.imageDataUrl && !cachedImg) {
+      loadTileImageAsync(tileSpec, (img) => {
         const r2 = renderTileCanvas(tileSpec, 512, img);
         const maps2 = buildMatFromCanvas(r2);
         mat.map = maps2.map;
         mat.bumpMap = maps2.bump;
         mat.needsUpdate = true;
         if (onAsyncUpdate) onAsyncUpdate();
-      };
-      img.src = tileSpec.imageDataUrl;
+      });
     }
 
     return mat;
   }
 
-  function createTileThumbnail(tileSpec) {
-    const rendered = renderTileCanvas(tileSpec, 160, tileSpec._img || null);
+  function createTileThumbnail(tileSpec, onAsyncThumb) {
+    const cachedImg = getCachedTileImage(tileSpec);
+    const rendered = renderTileCanvas(tileSpec, 160, cachedImg);
+    if (tileSpec && tileSpec.imageDataUrl && !cachedImg && onAsyncThumb) {
+      loadTileImageAsync(tileSpec, (img) => {
+        const r2 = renderTileCanvas(tileSpec, 160, img);
+        onAsyncThumb(r2.diffCanvas.toDataURL('image/jpeg', 0.82));
+      });
+    }
     return rendered.diffCanvas.toDataURL('image/jpeg', 0.82);
   }
 

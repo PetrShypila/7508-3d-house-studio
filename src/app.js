@@ -5,12 +5,26 @@
 (function () {
   const STORAGE_KEY = 'sandpoint_7508_3d_state_v3';
 
+  function sanitizeState(parsed) {
+    if (!parsed || typeof parsed !== 'object') return parsed;
+    if (Array.isArray(parsed.customTiles)) {
+      parsed.customTiles.forEach(t => {
+        if (t && typeof t === 'object' && '_img' in t) delete t._img;
+      });
+    }
+    return parsed;
+  }
+
+  function serializeState(st, pretty = false) {
+    return JSON.stringify(st, (k, v) => (k && k.startsWith('_') ? undefined : v), pretty ? 2 : 0);
+  }
+
   // Load or initialize state
   function loadInitialState() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
+        const parsed = sanitizeState(JSON.parse(saved));
         if (parsed && parsed.exterior && parsed.rooms && parsed.walls && parsed.bathrooms) {
           return parsed;
         }
@@ -192,7 +206,7 @@
   }
 
   function applyLoadedState(parsed) {
-    state = parsed;
+    state = sanitizeState(parsed);
     selectedWallId = null;
     selectedItemId = null;
     selectedIsIsland = false;
@@ -220,7 +234,7 @@
       const res = await fetch('/api/save-design', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state)
+        body: serializeState(state)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       setSyncUI('live', 'Saved to design.json', false);
@@ -244,13 +258,17 @@
     } catch (_) {}
 
     // 2. Load repo design.json (both on laptop startup & on iPhone/iPad GitHub Pages!)
+    let designMissing = false;
     try {
       const res = await fetch('./design.json?t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) {
-        const parsed = await res.json();
+      if (res.status === 404) {
+        designMissing = true;
+      } else if (res.ok) {
+        const parsed = sanitizeState(await res.json());
         if (parsed && parsed.exterior && parsed.rooms && parsed.walls && parsed.bathrooms) {
           remoteJsonSynced = true;
           applyLoadedState(parsed);
+          try { localStorage.setItem(STORAGE_KEY, serializeState(state)); } catch (_) {}
           if (localWriteEnabled) {
             setSyncUI('live', 'Synced: design.json', true);
           } else {
@@ -260,19 +278,21 @@
           return;
         }
       }
-    } catch (_) {}
+    } catch (err) {
+      console.error('initDesignJsonSync failed:', err);
+    }
 
-    if (localWriteEnabled) {
+    if (localWriteEnabled && designMissing) {
       // First run on laptop with no design.json yet -> write current state immediately!
       persistDesignToRepoNow();
-    } else {
+    } else if (!localWriteEnabled) {
       setSyncUI('', 'Local Browser', false);
     }
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, serializeState(state));
     } catch (_) {}
     if (localWriteEnabled) {
       setSyncUI('saving', 'Saving...', false);
@@ -896,7 +916,10 @@
     getAllTiles().forEach(tile => {
       const card = document.createElement('button');
       card.className = 'tile-card' + (tile.id === activeId ? ' active' : '');
-      const thumb = TextureEngine.createTileThumbnail(tile);
+      const thumb = TextureEngine.createTileThumbnail(tile, (asyncUrl) => {
+        const imgEl = card.querySelector('.tile-thumb');
+        if (imgEl) imgEl.src = asyncUrl;
+      });
       card.innerHTML = `
         <img class="tile-thumb" src="${thumb}" alt="">
         <div class="tile-label">${tile.name}</div>
@@ -1148,7 +1171,7 @@
 
     // Export / Import / Spec Sheet / Reset
     document.getElementById('btnExportJSON').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([serializeState(state, true)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'Sandpoint_7508_Remodel_Design.json';
@@ -1164,7 +1187,7 @@
       const r = new FileReader();
       r.onload = () => {
         try {
-          const parsed = JSON.parse(r.result);
+          const parsed = sanitizeState(JSON.parse(r.result));
           if (parsed && parsed.exterior && parsed.rooms && parsed.walls) {
             state = parsed;
             syncExteriorInputs();
