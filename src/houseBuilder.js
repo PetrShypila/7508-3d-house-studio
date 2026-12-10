@@ -74,15 +74,22 @@ const HouseBuilder = (() => {
     return mesh;
   }
 
-  // Dual-layer exterior wall: exterior brick/siding on outside + warm interior drywall on inside!
-  // flipInside=false means local +Z is INSIDE (e.g., East wall, South wall, North basement);
-  // flipInside=true means local +Z is OUTSIDE (e.g., West front walls, North kitchen wall).
+  // Dual-layer exterior wall: exterior brick/siding wraps full corner depth + thin inset interior drywall liner!
+  // Inset prevents white interior drywall from ever bleeding out at exterior corners.
   function makeDualWallWithOpenings(len, height, thick, openings, extMat, intMat, tileW = 3, tileH = 3, flipInside = false) {
     const g = new THREE.Group();
-    const extThick = thick * 0.58;
-    const intThick = thick * 0.42;
+    const intThick = Math.min(0.06, thick * 0.15);
+    const extThick = thick - intThick;
     const extMesh = makeWallWithOpenings(len, height, extThick, openings, extMat, tileW, tileH);
-    const intMesh = makeWallWithOpenings(len, height, intThick, openings, intMat, 4, 4);
+
+    // Inset drywall horizontally by 0.25' on each end (when wall is wide enough) so end caps stay 100% exterior material!
+    const inset = len > 1.6 ? 0.25 : 0.0;
+    const intLen = len - inset * 2;
+    const intOps = (openings || []).map(op => ({ ...op, x: op.x - inset }));
+    const intMesh = makeWallWithOpenings(intLen, height - 0.02, intThick, intOps, intMat, 4, 4);
+    intMesh.position.x = inset;
+    intMesh.position.y = 0.01;
+
     if (flipInside) {
       intMesh.position.z = 0;
       extMesh.position.z = intThick;
@@ -458,9 +465,9 @@ const HouseBuilder = (() => {
     frontLawn.receiveShadow = true;
     siteGroup.add(frontLawn);
 
-    // Concrete driveway leading to Carport (x = 8.5..21.5, z = 36.5..60)
-    const driveway = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.25, 24), driveMat);
-    driveway.position.set(15.0, 7.22, 48.5);
+    // Concrete driveway leading to Carport (x = 8.5..21.5, z = 36.56..60.46 — non-overlapping with carportSlab!)
+    const driveway = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.25, 23.9), driveMat);
+    driveway.position.set(15.0, 7.22, 48.51);
     driveway.receiveShadow = true;
     siteGroup.add(driveway);
 
@@ -476,9 +483,9 @@ const HouseBuilder = (() => {
     rearYard.receiveShadow = true;
     siteGroup.add(rearYard);
 
-    // Concrete rear patio along daylight basement walkout (z = -5..0.2)
-    const rearPatio = new THREE.Mesh(new THREE.BoxGeometry(42, 0.22, 6.0), driveMat);
-    rearPatio.position.set(22.0, -0.22, -2.8);
+    // Concrete rear patio along daylight basement walkout (x = 3.0..41.5, z = -5.8..0.2 — flush with north basement foundation!)
+    const rearPatio = new THREE.Mesh(new THREE.BoxGeometry(38.5, 0.22, 6.0), driveMat);
+    rearPatio.position.set(22.25, -0.22, -2.8);
     rearPatio.receiveShadow = true;
     siteGroup.add(rearPatio);
 
@@ -552,7 +559,7 @@ const HouseBuilder = (() => {
       { x: 19.95, y: 0.0, w: 2.75, h: 4.35, kind: 'door' },
       { x: 27.25, y: 0.35, w: 6.17, h: 3.5, kind: 'win', px: 2 }
     ];
-    const eastSiding = makeDualWallWithOpenings(37.03, 5.47, 0.65, eastOps, sidingMat, intWallMat, sidingMaps.tileW, sidingMaps.tileH, false);
+    const eastSiding = makeDualWallWithOpenings(37.03, 5.48, 0.65, eastOps, sidingMat, intWallMat, sidingMaps.tileW, sidingMaps.tileH, false);
     eastSiding.position.set(3.65, 2.2, 0);
     group.add(eastSiding);
 
@@ -584,9 +591,9 @@ const HouseBuilder = (() => {
     win5E.position.set(41.05, 4.8, 5.7);
     group.add(win5E);
 
-    // NORTH BASEMENT FOUNDATION WALL (x = 3.0, z = 0..16.5) with window 1E (3'-0"x1'-10")
+    // NORTH BASEMENT FOUNDATION WALL (x = 3.0, z = 0..15.33 — stops cleanly under kitchen west wall!) with window 1E (3'-0"x1'-10")
     const northBase = makeDualWallWithOpenings(
-      16.5, 7.67, 0.65,
+      15.33, 7.67, 0.65,
       [{ x: 8.5, y: 4.6, w: 3.0, h: 1.85 }],
       concMat, intWallMat, 5, 5, true
     );
@@ -599,18 +606,18 @@ const HouseBuilder = (() => {
     win1E.position.set(3.25, 4.6, 8.5);
     group.add(win1E);
 
-    // WEST RETAINING FOUNDATION WALL (below grade, z = 30.0, x = 15..41.33) + jogs under carport
-    const westBase = makeDualWallWithOpenings(26.33, 7.67, 0.7, [], concMat, intWallMat, 5, 5, true);
+    // WEST RETAINING FOUNDATION WALL (below grade, y = 0..7.00 so it NEVER pokes up through carport or extended concrete slabs!)
+    const westBase = makeDualWallWithOpenings(26.33, 7.0, 0.7, [], concMat, intWallMat, 5, 5, true);
     westBase.position.set(15.0, 0, 29.35);
     group.add(westBase);
 
-    const nwStep = makeDualWallWithOpenings(12.5, 7.67, 0.7, [], concMat, intWallMat, 5, 5, true);
-    nwStep.position.set(3.0, 0, 15.85);
+    const nwStep = makeDualWallWithOpenings(12.3, 7.0, 0.7, [], concMat, intWallMat, 5, 5, true);
+    nwStep.position.set(3.0, 0, 14.85);
     group.add(nwStep);
 
-    const midStep = makeDualWallWithOpenings(13.8, 7.67, 0.7, [], concMat, intWallMat, 5, 5, true);
+    const midStep = makeDualWallWithOpenings(14.5, 7.0, 0.7, [], concMat, intWallMat, 5, 5, true);
     midStep.rotation.y = -Math.PI / 2;
-    midStep.position.set(15.65, 0, 16.1);
+    midStep.position.set(15.65, 0, 15.0);
     group.add(midStep);
 
     // Two existing structural wood posts in Basement (Sheet A4 & A5!)
@@ -635,44 +642,48 @@ const HouseBuilder = (() => {
   // MAIN LEVEL EXTERIOR SHELL (Brick Front/South, Lap Siding East/North, Carport & Deck!)
   // ------------------------------------------------------------
   function buildMainShell(group, brickMat, sidingMat, concMat, intWallMat, trimMat, glassMat, doorMat, sideDoorMat, deckMat, railMat, brickMaps, sidingMaps) {
-    // Subfloor deck assembly (8" joists between Basement & Main Level)
-    const subMain = new THREE.Mesh(new THREE.BoxGeometry(33.0, 0.67, 30.75), concMat);
-    subMain.position.set(24.83, MAIN_Y - 0.335, 15.375);
+    // Subfloor deck assembly (8" joists between Basement & Main Level — inset inside exterior walls so zero Z-fighting!)
+    const subMain = new THREE.Mesh(new THREE.BoxGeometry(32.5, 0.67, 30.0), concMat);
+    subMain.position.set(24.75, MAIN_Y - 0.335, 15.35);
     subMain.receiveShadow = true;
     group.add(subMain);
 
-    const subBedBump = new THREE.Mesh(new THREE.BoxGeometry(9.83, 0.67, 6.0), concMat);
-    subBedBump.position.set(36.42, MAIN_Y - 0.335, 33.55);
+    const subBedBump = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.67, 5.8), concMat);
+    subBedBump.position.set(36.4, MAIN_Y - 0.335, 33.25);
     group.add(subBedBump);
 
-    const subKitchen = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.67, 15.4), concMat);
-    subKitchen.position.set(4.25, MAIN_Y - 0.335, 7.7);
+    const subKitchen = new THREE.Mesh(new THREE.BoxGeometry(8.15, 0.67, 14.6), concMat);
+    subKitchen.position.set(4.42, MAIN_Y - 0.335, 7.65);
     group.add(subKitchen);
 
-    // Concrete Carport + Front Entry Porch Slab (x = 8.42..31.5, z = 20.75..36.54, y = 7.22)
-    const carportSlab = new THREE.Mesh(new THREE.BoxGeometry(23.1, 0.45, 15.8), concMat);
-    carportSlab.position.set(19.96, 7.22, 28.65);
+    // Concrete Carport + Front Entry Porch Slab + Extended North Patio Slab (strictly non-overlapping so ZERO floor Z-fighting!)
+    const carportSlab = new THREE.Mesh(new THREE.BoxGeometry(23.08, 0.45, 15.79), concMat);
+    carportSlab.position.set(19.96, 7.22, 28.645);
     carportSlab.receiveShadow = true;
     group.add(carportSlab);
 
-    // Extended Concrete Walkway & Patio Slab in front of Kitchen Door & North Carport Side (x = 0.0..13.1, z = 15.33..36.54)
-    const extSlab = new THREE.Mesh(new THREE.BoxGeometry(13.1, 0.45, 21.22), concMat);
-    extSlab.position.set(6.55, 7.22, 25.94);
-    extSlab.receiveShadow = true;
-    group.add(extSlab);
+    // Extended Concrete Walkway & Patio Slab (North strip x = 0.0..8.42, z = 15.33..36.54)
+    const extSlabNorth = new THREE.Mesh(new THREE.BoxGeometry(8.42, 0.45, 21.21), concMat);
+    extSlabNorth.position.set(4.21, 7.22, 25.935);
+    extSlabNorth.receiveShadow = true;
+    // Kitchen door bay slab (x = 8.42..12.90, z = 15.33..20.75 — abuts carportSlab at z=20.75 with zero overlap!)
+    const extSlabKitBay = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.45, 5.42), concMat);
+    extSlabKitBay.position.set(10.66, 7.22, 18.04);
+    extSlabKitBay.receiveShadow = true;
+    group.add(extSlabNorth, extSlabKitBay);
 
-    // Solid Concrete Retaining Foundation Skirt underneath the Extended Slab (closes off view into Basement Utility Room!)
-    const extSlabWallN = new THREE.Mesh(new THREE.BoxGeometry(0.65, 7.2, 21.2), concMat);
-    extSlabWallN.position.set(0.35, 3.55, 25.94);
+    // Solid Concrete Retaining Foundation Skirt underneath the Extended Slab (top at y=7.00 cleanly under slab bottom!)
+    const extSlabWallN = new THREE.Mesh(new THREE.BoxGeometry(0.65, 7.0, 21.21), concMat);
+    extSlabWallN.position.set(0.325, 3.5, 25.935);
     extSlabWallN.receiveShadow = true;
-    const extSlabWallW = new THREE.Mesh(new THREE.BoxGeometry(13.1, 7.2, 0.65), concMat);
-    extSlabWallW.position.set(6.55, 3.55, 36.22);
+    const extSlabWallW = new THREE.Mesh(new THREE.BoxGeometry(12.45, 7.0, 0.65), concMat);
+    extSlabWallW.position.set(6.875, 3.5, 36.215);
     extSlabWallW.receiveShadow = true;
     group.add(extSlabWallN, extSlabWallW);
 
-    // Raised Concrete Entry Step / Landing outside Kitchen Door & 2'x2' Storage Door (x = 4.4..12.9, z = 15.33..18.2)
-    const kitLandingStep = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.42, 2.85), concMat);
-    kitLandingStep.position.set(8.65, 7.64, 16.76);
+    // Raised Concrete Entry Step / Landing outside Kitchen Door (x=2.67..5.34) & 2'x2' Storage Door (x=9.7..11.7)
+    const kitLandingStep = new THREE.Mesh(new THREE.BoxGeometry(10.7, 0.42, 2.85), concMat);
+    kitLandingStep.position.set(7.55, 7.64, 16.76);
     kitLandingStep.castShadow = true;
     kitLandingStep.receiveShadow = true;
     group.add(kitLandingStep);
@@ -738,10 +749,10 @@ const HouseBuilder = (() => {
     win7E.position.set(31.5 + 5.2, MAIN_Y + 2.83, 36.25);
     group.add(win7E);
 
-    // === ENTRY SOUTH RETURN WALL — FULL BRICK (x = 31.5, z = 30.75..36.54) ===
-    const entryRet = makeDualWallWithOpenings(5.8, MAIN_H, 0.6, [], brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
+    // === ENTRY SOUTH RETURN WALL — FULL BRICK (x = 31.5..32.1, z = 30.15..35.93 — zero overlap at corners!) ===
+    const entryRet = makeDualWallWithOpenings(5.78, MAIN_H, 0.6, [], brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
     entryRet.rotation.y = -Math.PI / 2;
-    entryRet.position.set(32.1, MAIN_Y, 30.75);
+    entryRet.position.set(32.1, MAIN_Y, 30.15);
     group.add(entryRet);
 
     // === RECESSED FRONT ENTRY & LIVING WALL — FULL BRICK (x = 18.1..31.5, z = 30.75) ===
@@ -767,10 +778,10 @@ const HouseBuilder = (() => {
     step.position.set(28.8, 7.45, 31.7);
     group.add(step);
 
-    // === CARPORT SOUTH WALL — FULL BRICK (x = 18.1, z = 20.75..30.75) ===
-    const carportRight = makeDualWallWithOpenings(10.0, MAIN_H, 0.6, [], brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
+    // === CARPORT SOUTH WALL — FULL BRICK (x = 18.1..18.7, z = 20.15..30.14 — zero overlap with frontLiving!) ===
+    const carportRight = makeDualWallWithOpenings(9.99, MAIN_H, 0.6, [], brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
     carportRight.rotation.y = -Math.PI / 2;
-    carportRight.position.set(18.7, MAIN_Y, 20.75);
+    carportRight.position.set(18.7, MAIN_Y, 20.15);
     group.add(carportRight);
 
     // === CARPORT BACK WALL (Closet face, x = 12.9..18.1, z = 20.75) — SOLID BRICK ===
@@ -778,15 +789,15 @@ const HouseBuilder = (() => {
     carportBack.position.set(12.9, MAIN_Y, 20.15);
     group.add(carportBack);
 
-    // === CARPORT TO KITCHEN STEP WALL (x = 12.9, z = 15.33..20.75) — BRICK ===
-    const kitStep = makeDualWallWithOpenings(5.42, MAIN_H, 0.6, [], brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
+    // === CARPORT TO KITCHEN STEP WALL (x = 12.9..13.5, z = 14.80..20.14 — zero overlap with carportBack!) — BRICK ===
+    const kitStep = makeDualWallWithOpenings(5.34, MAIN_H, 0.6, [], brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
     kitStep.rotation.y = -Math.PI / 2;
-    kitStep.position.set(13.5, MAIN_Y, 15.33);
+    kitStep.position.set(13.5, MAIN_Y, 14.8);
     group.add(kitStep);
 
-    // === KITCHEN WEST WALL (x = 0..12.9, z = 15.33) — Kitchen Door (16E) + Small 2'x2' Exterior Storage Door! ===
+    // === KITCHEN WEST WALL (x = 0..12.9, z = 15.33) — Kitchen Door (16E, 32" = 2.67' from North outer wall!) + 2'x2' Storage Door ===
     const kitWestOps = [
-      { x: 4.8, y: 0, w: 2.67, h: 6.5 },
+      { x: 2.67, y: 0, w: 2.67, h: 6.5 },
       { x: 9.7, y: 0, w: 2.0, h: 6.5 }
     ];
     const kitWest = makeDualWallWithOpenings(12.9, MAIN_H, 0.55, kitWestOps, brickMat, intWallMat, brickMaps.tileW, brickMaps.tileH, true);
@@ -794,7 +805,7 @@ const HouseBuilder = (() => {
     group.add(kitWest);
 
     const kitDoor = makeDoorMesh(2.67, 6.5, sideDoorMat, trimMat, glassMat, true, false);
-    kitDoor.position.set(4.8, MAIN_Y, 15.08);
+    kitDoor.position.set(2.67, MAIN_Y, 15.08);
     group.add(kitDoor);
 
     // Small 2'-0" x 6'-6" Exterior Storage Door (moved here from carport back wall!)
@@ -1239,9 +1250,9 @@ const HouseBuilder = (() => {
     }
 
     // === MAIN NORTH WALL RUN (x = 1.65 along North wall x=0.55, running z = 0.6..14.6 — 14.6' = 4457mm per measurements.jpeg!) ===
-    // 1. Tall Pantry + 36" Stainless French-Door Fridge (z = 10.6..14.5)
-    const tallPantry = new THREE.Mesh(new THREE.BoxGeometry(2.1, 7.2, 2.0), lowMat);
-    tallPantry.position.set(1.65, 3.6, 13.5);
+    // 1. Tall Pantry + 36" Stainless French-Door Fridge (z = 10.6..14.5, clears 32" kitchen door!)
+    const tallPantry = new THREE.Mesh(new THREE.BoxGeometry(2.0, 7.2, 2.0), lowMat);
+    tallPantry.position.set(1.56, 3.6, 13.5);
     tallPantry.castShadow = true;
     kg.add(tallPantry);
 
