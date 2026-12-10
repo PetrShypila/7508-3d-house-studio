@@ -367,7 +367,7 @@
     attic:      { pos: [20, 35, 34], tgt: [24, 17.5, 16], mode: 'attic' },
     kitchen:    { pos: [14, 19, 19], tgt: [4.5, 10.2, 7.5], mode: 'main' },
     living:     { pos: [26, 21, 29], tgt: [22, 10.5, 11], mode: 'main' },
-    main_bath:  { pos: [33, 20, 26], tgt: [38, 10.0, 19.5], mode: 'main' },
+    main_bath:  { pos: [37.5, 23.0, 12.2], tgt: [38.2, 10.2, 19.8], mode: 'main' },
     base_all:   { pos: [22, 34, 38], tgt: [22, 2.5, 15], mode: 'basement' },
     base_pbath: { pos: [25, 13, 27], tgt: [31.5, 2.5, 19.5], mode: 'basement' }
   };
@@ -859,6 +859,10 @@
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       return b ? b.showerWallTileId : room.wallTileId;
     }
+    if (applySurface === 'shower_upper_wall') {
+      const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
+      return b ? (b.showerUpperWallTileId || b.showerWallTileId) : room.wallTileId;
+    }
     if (applySurface === 'shower_floor') {
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       return b ? b.showerFloorTileId : room.floorTileId;
@@ -882,6 +886,15 @@
     } else if (applySurface === 'shower_wall') {
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       if (b) b.showerWallTileId = tileId; else { room.wallTileId = tileId; room.tileWalls = true; }
+    } else if (applySurface === 'shower_upper_wall') {
+      const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
+      if (b) {
+        b.splitWallTile = true;
+        if (!b.splitWallHeight) b.splitWallHeight = 3.65;
+        b.showerUpperWallTileId = tileId;
+      } else {
+        room.wallTileId = tileId; room.tileWalls = true;
+      }
     } else if (applySurface === 'shower_floor') {
       const b = Object.values(state.bathrooms).find(x => x.roomId === activeRoomId);
       if (b) b.showerFloorTileId = tileId; else room.floorTileId = tileId;
@@ -890,6 +903,7 @@
       rebuildScene();
       renderTileGallery();
       renderTileSchedule();
+      renderBathroomsUI();
       syncRoomTileUI();
     }
   }
@@ -1022,6 +1036,12 @@
       sec.className = 'section';
       const tileOpts = (selId) => tiles.map(t => `<option value="${t.id}" ${t.id === selId ? 'selected' : ''}>${t.name}</option>`).join('');
 
+      const isSplit = bath.splitWallTile ?? (bath.id === 'main_bath');
+      const splitH = Number(bath.splitWallHeight) || 3.65;
+      const splitIn = Math.round(splitH * 12);
+      const extVanity = bath.extendVanityWallTile ?? (bath.id === 'main_bath');
+      const upperTileId = bath.showerUpperWallTileId || 'subway_white';
+
       sec.innerHTML = `
         <div class="section-title">
           <span>${bath.name}</span>
@@ -1039,10 +1059,30 @@
             <option value="freestanding_tub" ${bath.fixtureType === 'freestanding_tub' ? 'selected' : ''}>Freestanding Soaking Tub</option>
           </select>
         </div>
+        ${bath.id === 'main_bath' ? `
         <div class="row">
-          <label>Shower Wall Tile</label>
+          <label>Extend Tile Across Vanity Wall</label>
+          <input type="checkbox" class="bath-ext-vanity" ${extVanity ? 'checked' : ''} style="width:auto">
+        </div>
+        ` : ''}
+        <div class="row">
+          <label>Split Wall (2 Tile Styles)</label>
+          <input type="checkbox" class="bath-split-toggle" ${isSplit ? 'checked' : ''} style="width:auto">
+        </div>
+        <div class="row">
+          <label>${isSplit ? 'Lower Wall Tile' : 'Shower Wall Tile'}</label>
           <select class="bath-wall-tile" style="max-width:190px">${tileOpts(bath.showerWallTileId)}</select>
         </div>
+        ${isSplit ? `
+        <div class="row">
+          <label>Upper Wall Tile</label>
+          <select class="bath-upper-wall-tile" style="max-width:190px">${tileOpts(upperTileId)}</select>
+        </div>
+        <div class="row">
+          <label>Split Height <span class="val-pill bath-split-val">${splitIn}"</span></label>
+          <input type="range" class="bath-split-height" min="2.0" max="6.5" step="0.05" value="${splitH.toFixed(2)}" style="max-width:130px">
+        </div>
+        ` : ''}
         <div class="row">
           <label>Shower Pan Floor</label>
           <select class="bath-floor-tile" style="max-width:190px">${tileOpts(bath.showerFloorTileId)}</select>
@@ -1055,6 +1095,10 @@
 
       sec.querySelector('.focus-bath').onclick = () => {
         applyViewMode(bath.floor, false);
+        if (bath.id === 'main_bath') {
+          flyTo(CAMERA_PRESETS.main_bath.pos, CAMERA_PRESETS.main_bath.tgt);
+          return;
+        }
         const cx = (bath.bounds.x1 + bath.bounds.x2) / 2;
         const cz = (bath.bounds.z1 + bath.bounds.z2) / 2;
         const cy = bath.floor === 'main' ? HouseBuilder.MAIN_Y + 2.5 : 2.5;
@@ -1065,10 +1109,41 @@
         rebuildScene();
         showToast(`${bath.name}: switched to ${e.target.selectedOptions[0].text}`);
       };
+      const extChk = sec.querySelector('.bath-ext-vanity');
+      if (extChk) {
+        extChk.onchange = (e) => {
+          bath.extendVanityWallTile = e.target.checked;
+          rebuildScene();
+        };
+      }
+      sec.querySelector('.bath-split-toggle').onchange = (e) => {
+        bath.splitWallTile = e.target.checked;
+        if (bath.splitWallTile) {
+          if (!bath.splitWallHeight) bath.splitWallHeight = 3.65;
+          if (!bath.showerUpperWallTileId) bath.showerUpperWallTileId = 'subway_white';
+        }
+        rebuildScene();
+        renderBathroomsUI();
+      };
       sec.querySelector('.bath-wall-tile').onchange = (e) => {
         bath.showerWallTileId = e.target.value;
         rebuildScene();
       };
+      const upSel = sec.querySelector('.bath-upper-wall-tile');
+      if (upSel) {
+        upSel.onchange = (e) => {
+          bath.showerUpperWallTileId = e.target.value;
+          rebuildScene();
+        };
+      }
+      const spRange = sec.querySelector('.bath-split-height');
+      if (spRange) {
+        spRange.oninput = (e) => {
+          bath.splitWallHeight = parseFloat(e.target.value);
+          sec.querySelector('.bath-split-val').textContent = Math.round(bath.splitWallHeight * 12) + '"';
+          rebuildScene();
+        };
+      }
       sec.querySelector('.bath-floor-tile').onchange = (e) => {
         bath.showerFloorTileId = e.target.value;
         rebuildScene();

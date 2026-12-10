@@ -480,9 +480,13 @@ function createDefaultHouseState() {
         floor: 'main',
         roomId: 'main_bath',
         name: 'Main Level Bath (Sheet A3)',
-        planNote: 'Sheet A3: 5\'-5" tub on South window wall, linen closet (SE), toilet (East), sink (West)',
+        planNote: 'Sheet A3: 5\'-5" tub on South window wall, linen closet (SE), toilet (East), vanity (West w/ extended split tile)',
         fixtureType: 'tub', // 'tub' | 'walkin_glass' | 'walkin_open' | 'curbless' | 'freestanding_tub'
         showerWallTileId: 'subway_white',
+        showerUpperWallTileId: 'zellige_white',
+        splitWallTile: true,
+        splitWallHeight: 3.65, // 44" (bottom of tub window & above vanity counter)
+        extendVanityWallTile: true,
         showerFloorTileId: 'carrara_hex',
         vanityColor: '#2c3e4f',
         glassFrameColor: '#1f2328',

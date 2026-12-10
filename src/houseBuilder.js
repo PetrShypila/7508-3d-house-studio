@@ -1449,7 +1449,12 @@ const HouseBuilder = (() => {
     });
 
     const shWallTile = getTileById(state, bath.showerWallTileId);
+    const shUpperWallTile = getTileById(state, bath.showerUpperWallTileId || 'subway_white');
     const shFloorTile = getTileById(state, bath.showerFloorTileId);
+    const useSplitWall = bath.splitWallTile ?? (bath.id === 'main_bath');
+    const splitWallH = Math.max(1.5, Math.min(ceilH - 1.0, Number(bath.splitWallHeight) || 3.65));
+    const extendVanityWall = bath.extendVanityWallTile ?? (bath.id === 'main_bath');
+    const pencilTrimMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.3 });
 
     // Helper: Properly oriented porcelain toilet (facingDir: '+x'|'-x'|'+z'|'-z' is the direction the bowl faces!)
     function addToilet(tx, tz, facingDir) {
@@ -1528,28 +1533,100 @@ const HouseBuilder = (() => {
     }
 
     // Helper: Wet Zone (Tub OR Walk-In Shower OR Freestanding Tub)
-    function addWetZone(wetX, wetZ, wetW, wetD, openDir, ft, southWinCutout = null) {
+    // Supports optional horizontal 2-tile split (Lower Wall Tile + Upper Wall Tile + pencil liner)
+    // AND optional wall-extent overrides (e.g., extending Main Bath west wall tile all the way behind the vanity!)
+    function addWetZone(wetX, wetZ, wetW, wetD, openDir, ft, southWinCutout = null, wallOverrides = null) {
       const wetH = ceilH - 0.15;
-      const yMid = wetH / 2;
-      const addSurround = (pw, ph, px, py, pz, rotY, holeOps = null) => {
-        const mat = TextureEngine.createTileMaterial(shWallTile, pw, ph, onAsyncTexture);
-        mat.side = THREE.DoubleSide;
-        if (holeOps && holeOps.length) {
-          const m = makeWallWithOpenings(pw, ph, 0.03, holeOps, mat, pw, ph);
-          m.position.set(px, 0, pz - pw / 2);
+
+      // Render one rectangular wall strip along local X (centered at px, pz, rotated rotY), supporting window cutout!
+      const addBandMesh = (tileSpec, pw, yBot, yTop, px, pz, rotY, holeOp = null) => {
+        const bandH = yTop - yBot;
+        if (bandH <= 0.04 || pw <= 0.04) return;
+
+        // Place a sub-rectangle [u0..u1] (along wall 0..pw) x [v0..v1] (local y 0..bandH)
+        const placeSub = (u0, u1, v0, v1) => {
+          const sw = u1 - u0;
+          const sh = v1 - v0;
+          if (sw <= 0.03 || sh <= 0.03) return;
+          const mat = TextureEngine.createTileMaterial(tileSpec, sw, sh, onAsyncTexture);
+          mat.side = THREE.DoubleSide;
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), mat);
+          // Offset along wall local X axis (cos(rotY), 0, -sin(rotY)) from wall center (pw/2)
+          const du = (u0 + u1) / 2 - pw / 2;
+          m.position.set(
+            px + Math.cos(rotY) * du,
+            yBot + (v0 + v1) / 2,
+            pz - Math.sin(rotY) * du
+          );
           m.rotation.y = rotY;
           bg.add(m);
+        };
+
+        if (holeOp) {
+          const hy0 = Math.max(0, holeOp.y - yBot);
+          const hy1 = Math.min(bandH, holeOp.y + holeOp.h - yBot);
+          const hx0 = Math.max(0, holeOp.x);
+          const hx1 = Math.min(pw, holeOp.x + holeOp.w);
+          if (hy1 > hy0 + 0.03 && hx1 > hx0 + 0.03) {
+            placeSub(0, pw, 0, hy0);          // below window
+            placeSub(0, pw, hy1, bandH);      // above window
+            placeSub(0, hx0, hy0, hy1);       // left of window
+            placeSub(hx1, pw, hy0, hy1);      // right of window
+            return;
+          }
+        }
+        placeSub(0, pw, 0, bandH);
+      };
+
+      const addSurround = (pw, px, pz, rotY, holeOps = null) => {
+        const hole = holeOps && holeOps.length ? holeOps[0] : null;
+        if (useSplitWall) {
+          const sh = Math.max(1.5, Math.min(wetH - 0.5, splitWallH));
+          addBandMesh(shWallTile, pw, 0, sh, px, pz, rotY, hole);
+          addBandMesh(shUpperWallTile, pw, sh, wetH, px, pz, rotY, hole);
+
+          // Crisp horizontal pencil liner molding right on the split seam (skipping window opening if crossed!)
+          const placeTrim = (u0, u1) => {
+            const tw = u1 - u0;
+            if (tw <= 0.05) return;
+            const du = (u0 + u1) / 2 - pw / 2;
+            const bar = new THREE.Mesh(new THREE.BoxGeometry(tw, 0.055, 0.045), pencilTrimMat);
+            bar.position.set(
+              px + Math.cos(rotY) * du,
+              sh,
+              pz - Math.sin(rotY) * du
+            );
+            bar.rotation.y = rotY;
+            bg.add(bar);
+          };
+          if (hole && sh > hole.y + 0.02 && sh < hole.y + hole.h - 0.02) {
+            placeTrim(0, hole.x);
+            placeTrim(hole.x + hole.w, pw);
+          } else {
+            placeTrim(0, pw);
+          }
         } else {
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
-          m.position.set(px, py, pz);
-          m.rotation.y = rotY;
-          bg.add(m);
+          addBandMesh(shWallTile, pw, 0, wetH, px, pz, rotY, hole);
         }
       };
-      if (openDir !== '-x') addSurround(wetD, wetH, wetX - wetW / 2 + 0.04, yMid, wetZ, Math.PI / 2);
-      if (openDir !== '+x') addSurround(wetD, wetH, wetX + wetW / 2 - 0.04, yMid, wetZ, -Math.PI / 2, southWinCutout);
-      if (openDir !== '-z') addSurround(wetW, wetH, wetX, yMid, wetZ - wetD / 2 + 0.04, 0);
-      if (openDir !== '+z') addSurround(wetW, wetH, wetX, yMid, wetZ + wetD / 2 - 0.04, Math.PI);
+
+      const ov = wallOverrides || {};
+      if (openDir !== '-x') {
+        const w = ov.negX || { pw: wetD, px: wetX - wetW / 2 + 0.04, pz: wetZ };
+        addSurround(w.pw, w.px, w.pz, Math.PI / 2, w.holes || null);
+      }
+      if (openDir !== '+x') {
+        const w = ov.posX || { pw: wetD, px: wetX + wetW / 2 - 0.04, pz: wetZ, holes: southWinCutout };
+        addSurround(w.pw, w.px, w.pz, -Math.PI / 2, w.holes !== undefined ? w.holes : southWinCutout);
+      }
+      if (openDir !== '-z') {
+        const w = ov.negZ || { pw: wetW, px: wetX, pz: wetZ - wetD / 2 + 0.04 };
+        addSurround(w.pw, w.px, w.pz, 0, w.holes || null);
+      }
+      if (openDir !== '+z') {
+        const w = ov.posZ || { pw: wetW, px: wetX, pz: wetZ + wetD / 2 - 0.04 };
+        addSurround(w.pw, w.px, w.pz, Math.PI, w.holes || null);
+      }
 
       if (ft === 'tub') {
         const tubOuter = new THREE.Mesh(new THREE.BoxGeometry(wetW - 0.08, 1.5, wetD - 0.08), porcMat);
@@ -1626,15 +1703,24 @@ const HouseBuilder = (() => {
     const ft = bath.fixtureType || 'walkin_glass';
 
     // === 1. MAIN LEVEL BATH (Sheet A3 Exact!) ===
-    // South window wall: 5'-5" Tub/Shower (x=38.1..40.7, z=17.0..22.1) + Linen Closet 13E (SE corner x=38.2..40.7, z=14.9..16.9)
-    // East wall: Toilet (x=36.5, z=15.8 facing +Z West) | West wall: Vanity Sink (x=36.5, z=21.2 facing -Z East)
+    // South window wall: 5'-5" Tub/Shower (x=38.1..40.7, z=16.9..22.06) + Linen Closet 13E (SE corner x=38.2..40.7, z=14.85..16.85)
+    // East wall: Toilet (x=36.5, z=15.8 facing +Z West) | West wall: Vanity Sink (x=36.5, z=21.18 facing -Z East)
     if (bath.id === 'main_bath') {
-      // Tub spans z=16.92..22.04 (all 3 surround walls sit cleanly inside linen closet 16.85, south wall 40.73, and west wall 22.09!)
-      // Cut out Main Bath South high window (z=18.2..20.53 -> local 1.28..3.63 along 5.12' tub wall, y=3.65..6.2)
-      addWetZone(39.4, 19.48, 2.56, 5.12, '-x', ft === 'half_bath' ? 'tub' : ft, [{ x: 1.28, y: 3.65, w: 2.35, h: 2.55 }]);
+      // Exact flush surround walls:
+      // - East tub wall (negZ): flush on linen closet west face (z=16.88), spanning x=38.20..40.68 (stops cleanly at closet corner!)
+      // - South window wall (posX): flush inside south brick wall (x=40.66), spanning z=16.88..22.06 with window cutout (z=18.2..20.55)
+      // - West wall (posZ): flush inside west drywall (z=22.06), extending ALL THE WAY behind the vanity to North entry wall (x=35.22..40.68) when enabled!
+      const mainOverrides = {
+        negZ: { pw: 2.48, px: 39.44, pz: 16.88 },
+        posX: { pw: 5.18, px: 40.66, pz: 19.47, holes: [{ x: 1.32, y: 3.65, w: 2.35, h: 2.55 }] },
+        posZ: extendVanityWall
+          ? { pw: 5.46, px: 37.95, pz: 22.06 }
+          : { pw: 2.48, px: 39.44, pz: 22.06 }
+      };
+      addWetZone(39.4, 19.48, 2.56, 5.12, '-x', ft === 'half_bath' ? 'tub' : ft, null, mainOverrides);
       addClosetBox(39.45, 15.85, 2.5, 2.0);
       addToilet(36.5, 15.8, '+z');
-      addVanity(36.5, 21.3, 2.3, 1.7, 1, '+z');
+      addVanity(36.5, 21.18, 2.3, 1.7, 1, '+z');
       return;
     }
 
