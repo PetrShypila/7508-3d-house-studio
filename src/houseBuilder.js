@@ -1699,10 +1699,10 @@ const HouseBuilder = (() => {
       m.castShadow = true;
       atticGroup.add(m);
     };
-    addSub(18.1, 10.3, 40.9, 22.2); // South main bonus space (22.8' x 11.9')
-    addSub(8.8, 10.3, 13.0, 22.2);  // North landing & bonus space (4.2' x 11.9')
-    addSub(13.0, 10.3, 18.1, 13.0); // East walkway strip along stairwell
-    addSub(13.0, 20.5, 18.1, 22.2); // West strip along stairwell
+    addSub(18.1, 12.1, 40.9, 24.45); // South main bonus space (22.8' x 12.35', centered on ridge z=18.27!)
+    addSub(8.8, 12.1, 13.0, 24.45);  // North landing & bonus space (4.2' x 12.35')
+    addSub(13.0, 12.1, 18.1, 13.0);  // East walkway strip along stairwell
+    addSub(13.0, 20.5, 18.1, 24.45); // West floor strip along stairwell
 
     // Crisp wood handrail cap atop the 42" (3.5') U-shaped stair safety pony wall!
     const ponyCapY = ATTIC_Y + 3.55;

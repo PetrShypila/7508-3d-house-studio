@@ -3450,7 +3450,7 @@ function createDefaultHouseState() {
       main_bath: {
         id: 'main_bath', floor: 'main', name: 'Main — Bathroom',
         rects: [{ x1: 35.0, z1: 14.7, x2: 40.9, z2: 22.3 }],
-        floorTileId: 'carrara_hex', wallTileId: 'subway_white', wallTint: '#f4f3ef', tileWalls: true
+        floorTileId: 'carrara_hex', wallTileId: 'subway_white', wallTint: '#f4f3ef', tileWalls: false
       },
       main_bed_se: {
         id: 'main_bed_se', floor: 'main', name: 'Main — SE Lake Bedroom',
@@ -3472,7 +3472,7 @@ function createDefaultHouseState() {
       base_primary_bath: {
         id: 'base_primary_bath', floor: 'basement', name: 'Basement — Primary Bath (7.5\'×8.4\')',
         rects: [{ x1: 27.4, z1: 15.2, x2: 35.0, z2: 23.6 }],
-        floorTileId: 'calacatta_gold_24', wallTileId: 'calacatta_gold_24', wallTint: '#f3f1ec', tileWalls: true
+        floorTileId: 'calacatta_gold_24', wallTileId: 'calacatta_gold_24', wallTint: '#f3f1ec', tileWalls: false
       },
       base_primary_wic: {
         id: 'base_primary_wic', floor: 'basement', name: 'Basement — Primary WIC (5.6\'×8.4\')',
@@ -3482,7 +3482,7 @@ function createDefaultHouseState() {
       base_sw_bath: {
         id: 'base_sw_bath', floor: 'basement', name: 'Basement — SW Hall Bath (8.1\'×5.6\')',
         rects: [{ x1: 27.4, z1: 23.6, x2: 35.5, z2: 29.4 }],
-        floorTileId: 'carrara_12x24', wallTileId: 'zellige_sage', wallTint: '#eceee9', tileWalls: true
+        floorTileId: 'carrara_12x24', wallTileId: 'zellige_sage', wallTint: '#eceee9', tileWalls: false
       },
       base_laundry: {
         id: 'base_laundry', floor: 'basement', name: 'Basement — Laundry (5\'×5.6\')',
@@ -3505,7 +3505,7 @@ function createDefaultHouseState() {
       base_nw_bath: {
         id: 'base_nw_bath', floor: 'basement', name: 'Basement — NW Bath (8.3\'×5.6\')',
         rects: [{ x1: 3.5, z1: 0.5, x2: 11.5, z2: 6.2 }],
-        floorTileId: 'slate_charcoal', wallTileId: 'zellige_white', wallTint: '#eff0ed', tileWalls: true
+        floorTileId: 'slate_charcoal', wallTileId: 'zellige_white', wallTint: '#eff0ed', tileWalls: false
       },
       base_nw_wic: {
         id: 'base_nw_wic', floor: 'basement', name: 'Basement — NW WIC (8.3\'×9.7\')',
@@ -3518,14 +3518,14 @@ function createDefaultHouseState() {
         floorTileId: 'concrete_greige', wallTileId: 'paint_warm_white', wallTint: '#e6e6e4', tileWalls: false
       },
 
-      // ATTIC BONUS ROOM (6'-6" Center Height under Main Gable Roof, w/ Stair Cutout & 42" U-Shaped Pony Wall)
+      // ATTIC BONUS ROOM (6'-6" Center Height — Centered Dead-On Main Roof Ridge z = 18.27'!)
       attic_bonus: {
         id: 'attic_bonus', floor: 'attic', name: 'Attic — Bonus Room (6\'-6" Center)',
         rects: [
-          { x1: 18.1, z1: 10.5, x2: 40.7, z2: 22.0 },
-          { x1: 9.0, z1: 10.5, x2: 13.0, z2: 22.0 },
-          { x1: 13.0, z1: 10.5, x2: 18.1, z2: 13.0 },
-          { x1: 13.0, z1: 20.5, x2: 18.1, z2: 22.0 }
+          { x1: 18.1, z1: 12.25, x2: 40.7, z2: 24.30 },
+          { x1: 9.0, z1: 12.25, x2: 13.0, z2: 24.30 },
+          { x1: 13.0, z1: 12.25, x2: 18.1, z2: 13.0 },
+          { x1: 13.0, z1: 20.5, x2: 18.1, z2: 24.30 }
         ],
         floorTileId: 'oak_light', wallTileId: 'paint_warm_white', wallTint: '#f4f1ea', tileWalls: false
       }
@@ -3567,11 +3567,11 @@ function createDefaultHouseState() {
       { id: 'bw_swbath_s', floor: 'basement', label: 'SW Bath / Laundry Wall (10N)', x1: 35.5, z1: 23.6, x2: 35.5, z2: 29.5, height: 7.0, thick: 0.4, hasDoor: true, doorOffset: 0.36, doorWidth: 2.5, color: '#f2efe8' },
       { id: 'bw_hall_cl', floor: 'basement', label: 'Hallway West Closet Front (7N/8N)', x1: 20.5, z1: 27.2, x2: 27.4, z2: 27.2, height: 7.0, thick: 0.35, hasDoor: true, doorOffset: 0.5, doorWidth: 4.0, color: '#f2efe8' },
 
-      // === ATTIC BONUS ROOM WALLS (Main Knee Walls + 42" U-Shaped Stair Guard Pony Wall) ===
-      { id: 'aw_east_knee', floor: 'attic', label: 'Attic East Knee Wall', x1: 9.0, z1: 10.5, x2: 40.7, z2: 10.5, height: 3.9, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
-      { id: 'aw_west_knee', floor: 'attic', label: 'Attic West Knee Wall', x1: 9.0, z1: 22.0, x2: 40.7, z2: 22.0, height: 5.0, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
-      { id: 'aw_north_end', floor: 'attic', label: 'Attic North End Wall', x1: 9.0, z1: 10.5, x2: 9.0, z2: 22.0, height: 5.2, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
-      { id: 'aw_south_end', floor: 'attic', label: 'Attic South End Wall', x1: 40.7, z1: 10.5, x2: 40.7, z2: 22.0, height: 5.2, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      // === ATTIC BONUS ROOM WALLS (Centered under Main Roof Ridge z = 18.27' + 42" U-Shaped Stair Pony Wall) ===
+      { id: 'aw_east_knee', floor: 'attic', label: 'Attic East Knee Wall', x1: 9.0, z1: 12.25, x2: 40.7, z2: 12.25, height: 4.6, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_west_knee', floor: 'attic', label: 'Attic West Knee Wall', x1: 9.0, z1: 24.30, x2: 40.7, z2: 24.30, height: 4.6, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_north_end', floor: 'attic', label: 'Attic North End Wall', x1: 9.0, z1: 12.25, x2: 9.0, z2: 24.30, height: 5.2, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
+      { id: 'aw_south_end', floor: 'attic', label: 'Attic South End Wall', x1: 40.7, z1: 12.25, x2: 40.7, z2: 24.30, height: 5.2, thick: 0.4, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
       { id: 'aw_pony_s', floor: 'attic', label: 'Stair Pony Wall South (42")', x1: 18.1, z1: 13.0, x2: 18.1, z2: 20.5, height: 3.5, thick: 0.38, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
       { id: 'aw_pony_w', floor: 'attic', label: 'Stair Pony Wall West (42")', x1: 13.0, z1: 20.5, x2: 18.1, z2: 20.5, height: 3.5, thick: 0.38, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' },
       { id: 'aw_pony_n', floor: 'attic', label: 'Stair Pony Wall North (42")', x1: 13.0, z1: 15.2, x2: 13.0, z2: 20.5, height: 3.5, thick: 0.38, hasDoor: false, doorOffset: 0.5, doorWidth: 2.5, color: '#f3f0e9' }
@@ -5299,10 +5299,10 @@ const HouseBuilder = (() => {
       m.castShadow = true;
       atticGroup.add(m);
     };
-    addSub(18.1, 10.3, 40.9, 22.2); // South main bonus space (22.8' x 11.9')
-    addSub(8.8, 10.3, 13.0, 22.2);  // North landing & bonus space (4.2' x 11.9')
-    addSub(13.0, 10.3, 18.1, 13.0); // East walkway strip along stairwell
-    addSub(13.0, 20.5, 18.1, 22.2); // West strip along stairwell
+    addSub(18.1, 12.1, 40.9, 24.45); // South main bonus space (22.8' x 12.35', centered on ridge z=18.27!)
+    addSub(8.8, 12.1, 13.0, 24.45);  // North landing & bonus space (4.2' x 12.35')
+    addSub(13.0, 12.1, 18.1, 13.0);  // East walkway strip along stairwell
+    addSub(13.0, 20.5, 18.1, 24.45); // West floor strip along stairwell
 
     // Crisp wood handrail cap atop the 42" (3.5') U-shaped stair safety pony wall!
     const ponyCapY = ATTIC_Y + 3.55;
@@ -5573,7 +5573,7 @@ const WallEditor2D = (() => {
       const a = w2c(3.0, 0.0), b = w2c(41.33, 30.0);
       ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
     } else if (activeFloor === 'attic') {
-      const a = w2c(9.0, 10.5), b = w2c(40.7, 22.0);
+      const a = w2c(9.0, 12.25), b = w2c(40.7, 24.30);
       ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
       // Draw stairwell cutout outline
       const sa = w2c(13.0, 13.0), sb = w2c(18.1, 20.5);

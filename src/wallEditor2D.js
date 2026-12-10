@@ -120,7 +120,7 @@ const WallEditor2D = (() => {
       const a = w2c(3.0, 0.0), b = w2c(41.33, 30.0);
       ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
     } else if (activeFloor === 'attic') {
-      const a = w2c(9.0, 10.5), b = w2c(40.7, 22.0);
+      const a = w2c(9.0, 12.25), b = w2c(40.7, 24.30);
       ctx.strokeRect(a.cx, a.cy, b.cx - a.cx, b.cy - a.cy);
       // Draw stairwell cutout outline
       const sa = w2c(13.0, 13.0), sb = w2c(18.1, 20.5);

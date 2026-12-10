@@ -187,7 +187,7 @@
       "floorTileId": "carrara_hex",
       "wallTileId": "subway_white",
       "wallTint": "#f4f3ef",
-      "tileWalls": true
+      "tileWalls": false
     },
     "main_bed_se": {
       "id": "main_bed_se",
@@ -255,7 +255,7 @@
       "floorTileId": "calacatta_gold_24",
       "wallTileId": "calacatta_gold_24",
       "wallTint": "#f3f1ec",
-      "tileWalls": true
+      "tileWalls": false
     },
     "base_primary_wic": {
       "id": "base_primary_wic",
@@ -289,7 +289,7 @@
       "floorTileId": "carrara_12x24",
       "wallTileId": "zellige_sage",
       "wallTint": "#eceee9",
-      "tileWalls": true
+      "tileWalls": false
     },
     "base_laundry": {
       "id": "base_laundry",
@@ -363,7 +363,7 @@
       "floorTileId": "slate_charcoal",
       "wallTileId": "zellige_white",
       "wallTint": "#eff0ed",
-      "tileWalls": true
+      "tileWalls": false
     },
     "base_nw_wic": {
       "id": "base_nw_wic",
@@ -389,7 +389,7 @@
       "rects": [
         {
           "x1": 11.5,
-          "z1": 11.0,
+          "z1": 11,
           "x2": 17.5,
           "z2": 15.8
         }
@@ -406,27 +406,27 @@
       "rects": [
         {
           "x1": 18.1,
-          "z1": 10.5,
+          "z1": 12.25,
           "x2": 40.7,
-          "z2": 22
+          "z2": 24.3
         },
         {
-          "x1": 9,
-          "z1": 10.5,
-          "x2": 13,
-          "z2": 22
+          "x1": 9.0,
+          "z1": 12.25,
+          "x2": 13.0,
+          "z2": 24.3
         },
         {
-          "x1": 13,
-          "z1": 10.5,
+          "x1": 13.0,
+          "z1": 12.25,
           "x2": 18.1,
-          "z2": 13
+          "z2": 13.0
         },
         {
-          "x1": 13,
+          "x1": 13.0,
           "z1": 20.5,
           "x2": 18.1,
-          "z2": 22
+          "z2": 24.3
         }
       ],
       "floorTileId": "oak_light",
@@ -598,7 +598,7 @@
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
-      "doorOffset": 0.72,
+      "doorOffset": 0.7,
       "doorWidth": 2.33,
       "color": "#f2efe8"
     },
@@ -683,12 +683,12 @@
       "label": "Primary Bed / Hallway Wall (3N)",
       "x1": 27.4,
       "z1": 0.5,
-      "x2": 27.4,
-      "z2": 15.2,
+      "x2": 27.5,
+      "z2": 15.25,
       "height": 7,
       "thick": 0.4,
       "hasDoor": true,
-      "doorOffset": 0.78,
+      "doorOffset": 0.85,
       "doorWidth": 2.67,
       "color": "#f2efe8"
     },
@@ -759,7 +759,7 @@
       "x1": 35.5,
       "z1": 15.2,
       "x2": 35.5,
-      "z2": 23.6,
+      "z2": 24,
       "height": 7,
       "thick": 0.4,
       "hasDoor": false,
@@ -816,11 +816,11 @@
       "id": "aw_east_knee",
       "floor": "attic",
       "label": "Attic East Knee Wall",
-      "x1": 9,
-      "z1": 10.5,
+      "x1": 9.0,
+      "z1": 12.25,
       "x2": 40.7,
-      "z2": 10.5,
-      "height": 3.9,
+      "z2": 12.25,
+      "height": 4.6,
       "thick": 0.4,
       "hasDoor": false,
       "doorOffset": 0.5,
@@ -831,11 +831,11 @@
       "id": "aw_west_knee",
       "floor": "attic",
       "label": "Attic West Knee Wall",
-      "x1": 9,
-      "z1": 22,
+      "x1": 9.0,
+      "z1": 24.3,
       "x2": 40.7,
-      "z2": 22,
-      "height": 5,
+      "z2": 24.3,
+      "height": 4.6,
       "thick": 0.4,
       "hasDoor": false,
       "doorOffset": 0.5,
@@ -846,10 +846,10 @@
       "id": "aw_north_end",
       "floor": "attic",
       "label": "Attic North End Wall",
-      "x1": 9,
-      "z1": 10.5,
-      "x2": 9,
-      "z2": 22,
+      "x1": 9.0,
+      "z1": 12.25,
+      "x2": 9.0,
+      "z2": 24.3,
       "height": 5.2,
       "thick": 0.4,
       "hasDoor": false,
@@ -862,9 +862,9 @@
       "floor": "attic",
       "label": "Attic South End Wall",
       "x1": 40.7,
-      "z1": 10.5,
+      "z1": 12.25,
       "x2": 40.7,
-      "z2": 22,
+      "z2": 24.3,
       "height": 5.2,
       "thick": 0.4,
       "hasDoor": false,
@@ -936,10 +936,25 @@
       "id": "w_1796859618563",
       "floor": "basement",
       "label": "Custom Wall (Basement)",
-      "x1": 13.5,
+      "x1": 15.25,
       "z1": 20,
       "x2": 18,
       "z2": 20,
+      "height": 7,
+      "thick": 0.4,
+      "hasDoor": false,
+      "doorOffset": 0.5,
+      "doorWidth": 2.5,
+      "color": "#f2efe8"
+    },
+    {
+      "id": "w_1796861593015",
+      "floor": "basement",
+      "label": "Custom Wall (Basement)",
+      "x1": 17.75,
+      "z1": 11,
+      "x2": 17.75,
+      "z2": 17.25,
       "height": 7,
       "thick": 0.4,
       "hasDoor": false,
@@ -1019,12 +1034,12 @@
       "floor": "basement",
       "type": "bed_king",
       "label": "Primary King Bed",
-      "x": 34.4,
-      "z": 8.6,
+      "x": 37.5,
+      "z": 7.5,
       "w": 6.4,
       "d": 6.8,
       "h": 2.3,
-      "rot": 3.141592653589793,
+      "rot": 4.71238898038469,
       "color": "#dfd9ce"
     },
     {
@@ -1032,12 +1047,12 @@
       "floor": "basement",
       "type": "bed_queen",
       "label": "NE Bedroom Queen Bed",
-      "x": 16.8,
-      "z": 6.2,
+      "x": 19.25,
+      "z": 4,
       "w": 5.2,
       "d": 6.6,
       "h": 2.2,
-      "rot": 3.141592653589793,
+      "rot": 17.27875959474387,
       "color": "#ccd4db"
     },
     {
@@ -1058,8 +1073,8 @@
       "floor": "basement",
       "type": "water_heater",
       "label": "Water Heater (WH)",
-      "x": 14.0,
-      "z": 14.2,
+      "x": 14,
+      "z": 15.25,
       "w": 2,
       "d": 2,
       "h": 5,
@@ -1072,7 +1087,7 @@
       "type": "sofa",
       "label": "Attic Lounge Sofa",
       "x": 30,
-      "z": 16.5,
+      "z": 18.3,
       "w": 7,
       "d": 3,
       "h": 2.5,
@@ -1085,7 +1100,7 @@
       "type": "table",
       "label": "Attic Office Desk",
       "x": 37.5,
-      "z": 16.5,
+      "z": 18.3,
       "w": 2.6,
       "d": 5.2,
       "h": 2.5,
