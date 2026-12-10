@@ -193,7 +193,7 @@
           "z2": 22.3
         }
       ],
-      "floorTileId": "img_1796944027465",
+      "floorTileId": "img_1796863532588",
       "wallTileId": "subway_white",
       "wallTint": "#f4f3ef",
       "tileWalls": false
@@ -1279,8 +1279,8 @@
       "floor": "main",
       "type": "dining_table",
       "label": "Dining Table",
-      "x": 13.5,
-      "z": 5.2,
+      "x": 26,
+      "z": 5.5,
       "w": 5.5,
       "d": 3.3,
       "h": 2.5,
